@@ -29,7 +29,7 @@ import { SkillsShowcase } from "./SkillsShowcase";
 const RESUME_PDF_URL = "/umar-suhail-resume-2026.pdf";
 
 const HOME_STATS = [
-  { Icon: HistoryIcon, value: "7+", label: "Years Experience" },
+  { Icon: HistoryIcon, value: "8+", label: "Years Experience" },
   { Icon: FolderKanbanIcon, value: "6+", label: "Projects Delivered" },
   { Icon: ActivityIcon, value: "1M+", label: "Transactions Monitored" },
   { Icon: CpuIcon, value: "50+", label: "Tenant Configurations" },
@@ -162,7 +162,7 @@ export function SectionContent({
                 <p className="detail-status-pill mt-6 inline-flex flex-wrap items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium">
                   Lead Frontend Engineer
                   <span className="detail-positive-dot h-1 w-1 rounded-full" aria-hidden="true" />
-                  7+ Years Experience
+                  8+ Years Experience
                 </p>
                 <p className="detail-copy mt-6 max-w-[62ch] text-lg leading-relaxed sm:text-xl lg:text-[1.375rem]">
                   I build modern, scalable, and high-performance web applications with a strong

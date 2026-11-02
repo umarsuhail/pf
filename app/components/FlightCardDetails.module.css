@@ -1,0 +1,31 @@
+.root { width: 100%; margin-top: 18px; text-align: left; color: var(--flight-ink); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; }
+.stats > div { display: flex; flex-direction: column-reverse; justify-content: end; gap: 3px; padding-inline-start: 10px; border-inline-start: 1px solid color-mix(in srgb, var(--flight-accent) 40%, transparent); }
+.stats dt { font-size: 10px; line-height: 1.4; color: var(--flight-dim); }
+.stats dd { margin: 0; font-size: clamp(13px, 1.4vw, 21px); font-weight: 650; letter-spacing: -.03em; }
+.preview { padding: 8px 12px 12px; border: 1px solid color-mix(in srgb, var(--flight-ink) 15%, transparent); border-radius: 14px; background: color-mix(in srgb, var(--flight-ink) 4%, transparent); }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--flight-dim); }
+.toolbar > span { letter-spacing: .06em; }
+.controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.controls button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--flight-ink); cursor: pointer; transition: background .2s; }
+.controls button:hover { background: color-mix(in srgb, var(--flight-ink) 12%, transparent); }
+.root button:focus-visible, .root a:focus-visible { outline: 2px solid var(--flight-accent); outline-offset: 3px; }
+.content { min-height: 100px; }
+.content h3 { margin: 4px 0 6px; font-size: 14px; line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
+.content p { margin: 0; font-size: 12px; line-height: 1.55; color: var(--flight-dim); }
+.content a { text-decoration: underline; text-underline-offset: 4px; }
+.track { display: flex; gap: 4px; margin-top: 12px; }
+.track span { flex: 1; height: 2px; background: color-mix(in srgb, var(--flight-ink) 14%, transparent); }
+.track span[data-active="true"] { background: var(--flight-accent); }
+@media (max-width: 767px), (max-height: 740px) {
+  .root { margin-top: 10px; }
+  .stats { margin-bottom: 8px; gap: 6px; }
+  .stats dt { font-size: 9px; }
+  .preview { padding: 4px 10px 8px; }
+  .content { min-height: 0; }
+  .content h3 { font-size: 12px; }
+  .content p { font-size: 11px; }
+  .controls button { width: 44px; height: 44px; }
+  .track { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .controls button { transition: none; } }

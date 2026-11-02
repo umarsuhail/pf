@@ -14,12 +14,14 @@ import {
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import HomeInfographic from "./HomeInfographic";
+import FlightCardDetails from "./FlightCardDetails";
 import { CardPortal } from "./CardPortal";
 import { CardIcon } from "./icons/card-icon";
 import { DownloadIcon, type DownloadIconHandle } from "./icons/download";
 import ExpandableText from "./ExpandableText";
 import NarratedText from "./NarratedText";
-import { NARRATION_SPANS, narrationSegments } from "../data/narration";
+import { NARRATION_SPANS } from "../data/narration";
 import SpaceParticles from "./SpaceParticles";
 import ShootingStars from "./ShootingStars";
 import ParticleLogo from "./HeroLogo";
@@ -357,76 +359,7 @@ function BillboardCard({
 
   const pdfDownloadRef = useRef<DownloadIconHandle>(null);
   const texDownloadRef = useRef<DownloadIconHandle>(null);
-  const [autoExpandHome, setAutoExpandHome] = useState(false);
-  const hasAutoExpandedHomeRef = useRef(false);
   const [isHomeExpanded, setIsHomeExpanded] = useState(false);
-  useEffect(() => {
-    if (card.id !== "home") return;
-
-    const words = card.description.trim().split(/\s+/);
-    const developmentWordIndex = words.findIndex(
-      (word) => word.replace(/[^a-z]/gi, "").toLowerCase() === "development",
-    );
-    if (developmentWordIndex < 0) return;
-
-    let wordOffset = 0;
-    let trigger:
-      | { spanIndex: number; wordIndex: number; words: number }
-      | undefined;
-    for (const segment of narrationSegments.home ?? []) {
-      if (developmentWordIndex < wordOffset + segment.words) {
-        trigger = {
-          spanIndex: segment.spanIndex,
-          wordIndex: developmentWordIndex - wordOffset,
-          words: segment.words,
-        };
-        break;
-      }
-      wordOffset += segment.words;
-    }
-    if (!trigger) return;
-
-    const onLaunch = () => {
-      hasAutoExpandedHomeRef.current = false;
-      setAutoExpandHome(false);
-    };
-    const onNarrationProgress = (event: Event) => {
-      const detail = (
-        event as CustomEvent<{
-          active?: boolean;
-          spanIndex?: number;
-          currentTime?: number;
-          duration?: number;
-        }>
-      ).detail;
-      if (
-        !detail?.active ||
-        detail.spanIndex !== trigger.spanIndex ||
-        hasAutoExpandedHomeRef.current
-      ) {
-        return;
-      }
-
-      const duration = detail.duration ?? 0;
-      if (duration <= 0) return;
-      const progress = Math.min(1, Math.max(0, (detail.currentTime ?? 0) / duration));
-      const currentWordIndex = Math.min(
-        trigger.words - 1,
-        Math.floor(progress * trigger.words),
-      );
-      if (currentWordIndex < trigger.wordIndex) return;
-
-      hasAutoExpandedHomeRef.current = true;
-      setAutoExpandHome(true);
-    };
-
-    window.addEventListener("flight-autopilot-launch", onLaunch);
-    window.addEventListener("narration-progress", onNarrationProgress as EventListener);
-    return () => {
-      window.removeEventListener("flight-autopilot-launch", onLaunch);
-      window.removeEventListener("narration-progress", onNarrationProgress as EventListener);
-    };
-  }, [card.description, card.id]);
 
   const alignmentClass = isStacked
     ? "items-start text-left"
@@ -574,15 +507,6 @@ function BillboardCard({
     return () => window.clearTimeout(timer);
   }, [isResizing, isHomeExpanded]);
 
-  const [prevOriginVisit, setPrevOriginVisit] = useState(originVisit);
-  if (originVisit !== prevOriginVisit) {
-    setPrevOriginVisit(originVisit);
-    setAutoExpandHome(false);
-  }
-  useEffect(() => {
-    hasAutoExpandedHomeRef.current = false;
-  }, [originVisit]);
-
   const layerWillChange = isResizing ? "auto" : "transform";
 
   return (
@@ -599,7 +523,7 @@ function BillboardCard({
         y: parkY,
         willChange: layerWillChange,
       }}
-      inert={isParked}
+      inert={isParked || !isCardLegible}
       initial={false}
       animate={{
         width: isStacked
@@ -644,8 +568,20 @@ function BillboardCard({
         style={{ transformStyle: "preserve-3d" }}
       >
         <motion.div
-          className={`flex min-w-0 flex-1 flex-col ${alignmentClass}`}
+          onWheel={(event) => {
+            const pane = event.currentTarget;
+            const remaining = pane.scrollHeight - pane.clientHeight - pane.scrollTop;
+            if ((event.deltaY > 0 && remaining > 1) || (event.deltaY < 0 && pane.scrollTop > 1)) {
+              // Read locally; hand travel back to Lenis at either edge.
+              event.stopPropagation();
+            }
+          }}
+          className={`flight-card-reading-pane flex min-w-0 flex-1 flex-col ${alignmentClass}`}
           style={{
+            maxHeight: isStacked ? "max(180px, calc(76svh - clamp(10rem, 26vh, 15rem) - 4rem))" : "72svh",
+            overflowY: "auto",
+            scrollbarWidth: "thin",
+            paddingRight: 4,
             opacity: useTransform(activeReadabilityBoost, [0, 1], [0.85, 1]),
             translateZ: copyDepth,
             willChange: layerWillChange,
@@ -659,6 +595,10 @@ function BillboardCard({
             <CardIcon id={card.id} size={isMobile ? 10 : 13} />
             {card.eyebrow}
           </span>
+          {card.id === "home" ? (
+            <HomeInfographic key={originVisit} narration={card.description} onExpandedChange={handleExpandedChange} />
+          ) : (
+            <>
           <h2
             className={`${card.id === "home" ? "w-full max-w-none tracking-normal" : "max-w-[22ch]"} font-semibold leading-tight ${
               isStacked
@@ -671,7 +611,7 @@ function BillboardCard({
                     : "mt-2.5 text-lg"
                   : card.id === "home"
                     ? "mt-5 text-4xl sm:mt-6 sm:text-5xl xl:text-6xl"
-                    : "mt-5 text-2xl sm:mt-6 sm:text-3xl lg:text-5xl"
+                    : "mt-5 text-2xl sm:mt-6 sm:text-3xl lg:text-3xl"
             } ${titleClass}`}
           >
             {card.id === "home" ? (
@@ -693,7 +633,6 @@ function BillboardCard({
             <ExpandableText
               className={`max-w-[46ch] ${isMobile ? "mt-2" : "mt-4 max-w-[38ch] sm:mt-5"}`}
               collapsedHeight={isStacked ? "4.6em" : isMobile ? "3.3em" : "4.5em"}
-              forceExpanded={autoExpandHome}
               resetKey={originVisit}
               onExpandedChange={handleExpandedChange}
             >
@@ -722,6 +661,9 @@ function BillboardCard({
               <NarratedText id={card.id} text={card.description} />
             </p>
           ) : null}
+          <FlightCardDetails card={card} />
+            </>
+          )}
           {card.id === "resume" ? (
             <div className={`flex items-center gap-3 ${isMobile ? "mt-3" : "mt-6 sm:mt-8"}`}>
               <a

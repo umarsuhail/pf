@@ -456,12 +456,14 @@ export default function CockpitTray() {
     playNextSpan();
   }, [handOverToMain, playNextSpan]);
 
-  const onNarrationProgress = () => {
+  const onNarrationProgress = (playing = true) => {
     const narration = narrationRef.current;
     const span = NARRATION_SPANS[spanIndexRef.current];
     if (!narration || !span) return;
     const duration = Number.isFinite(narration.duration) ? narration.duration : span.fallbackDuration;
-    emitNarration(spanIndexRef.current, narration.currentTime, duration, true);
+    const active = playing && !narration.paused && !narration.ended
+      && narration.readyState >= 3 && levelsRef.current.intro > 0;
+    emitNarration(spanIndexRef.current, narration.currentTime, duration, active);
   };
 
   const startAudio = useCallback(() => {
@@ -713,7 +715,11 @@ export default function CockpitTray() {
       <audio
         ref={narrationRef}
         preload="none"
-        onTimeUpdate={onNarrationProgress}
+        onTimeUpdate={() => onNarrationProgress()}
+        onPlaying={() => onNarrationProgress()}
+        onPause={() => onNarrationProgress(false)}
+        onWaiting={() => onNarrationProgress(false)}
+        onError={() => onNarrationProgress(false)}
         onEnded={onNarrationEnded}
       />
       {/* `loop` is deliberate: a journey has no fixed length, so the track

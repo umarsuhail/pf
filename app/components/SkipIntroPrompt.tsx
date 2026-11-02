@@ -10,29 +10,50 @@ export default function SkipIntroPrompt() {
 
   useEffect(() => {
     let timer = 0;
+    let onHome = false;
+    let narrating = false;
+    let eligible = false;
 
-    const onState = (event: Event) => {
-      const detail = (event as CustomEvent<{ running?: boolean; index?: number }>)
-        .detail;
-      const onIntro = Boolean(detail?.running) && detail?.index === 0;
-
-      if (!onIntro) {
-        window.clearTimeout(timer);
-        timer = 0;
+    const update = () => {
+      const next = onHome && narrating;
+      if (next === eligible) return;
+      eligible = next;
+      window.clearTimeout(timer);
+      timer = 0;
+      if (!next) {
         setShown(false);
         return;
       }
-      if (timer) return;
       timer = window.setTimeout(() => {
         timer = 0;
         setShown(true);
       }, APPEAR_AFTER_MS);
     };
 
-    window.addEventListener("flight-autopilot-state", onState as EventListener);
+    const onState = (event: Event) => {
+      const detail = (event as CustomEvent<{ running?: boolean; index?: number }>).detail;
+      onHome = Boolean(detail?.running) && detail?.index === 0;
+      if (!onHome) narrating = false;
+      update();
+    };
+    const onNarration = (event: Event) => {
+      narrating = Boolean((event as CustomEvent<{ active?: boolean }>).detail?.active);
+      update();
+    };
+    const onLaunch = () => {
+      onHome = false;
+      narrating = false;
+      update();
+    };
+
+    window.addEventListener("flight-autopilot-state", onState);
+    window.addEventListener("narration-progress", onNarration);
+    window.addEventListener("flight-autopilot-launch", onLaunch);
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener("flight-autopilot-state", onState as EventListener);
+      window.removeEventListener("flight-autopilot-state", onState);
+      window.removeEventListener("narration-progress", onNarration);
+      window.removeEventListener("flight-autopilot-launch", onLaunch);
     };
   }, []);
 

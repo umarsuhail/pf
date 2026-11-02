@@ -1,0 +1,34 @@
+.root { width: 100%; color: var(--flight-ink); text-align: left; }
+.name { margin: 18px 0 4px; font-size: clamp(26px, 3.4vw, 48px); font-weight: 650; line-height: 1.08; letter-spacing: -.045em; }
+.role { margin: 0; color: var(--flight-dim); font-size: 13px; }
+.overview { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; margin: 24px 0; }
+.experience { position: relative; display: flex; height: 120px; flex-direction: column; align-items: center; justify-content: center; }
+.experience svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--flight-accent); }
+.experience circle:first-child { opacity: .35; stroke-dasharray: 1 7; stroke-width: 2; }
+.experience circle:last-child { opacity: .65; stroke-width: 1; }
+.experience strong { font-size: 38px; font-weight: 600; line-height: 1.1; letter-spacing: -.06em; }
+.experience span { margin-top: 5px; font-size: 9px; color: var(--flight-dim); }
+.location { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.location svg { color: var(--flight-accent); margin-bottom: 3px; }
+.location > span { font-size: 9px; text-transform: uppercase; letter-spacing: .18em; color: var(--flight-dim); }
+.location strong { font-size: 15px; font-weight: 600; }
+.location small { font-size: 11px; color: var(--flight-dim); }
+.focus { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; border-block: 1px solid color-mix(in srgb, var(--flight-ink) 15%, transparent); }
+.focus li { display: flex; align-items: center; gap: 12px; padding: 9px 0; font-size: 12px; }
+.focus li + li { border-top: 1px solid color-mix(in srgb, var(--flight-ink) 8%, transparent); }
+.focus span { font-size: 9px; font-variant-numeric: tabular-nums; color: var(--flight-accent); }
+.stack { display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 14px 0 6px; list-style: none; }
+.stack li { border: 1px solid color-mix(in srgb, var(--flight-ink) 18%, transparent); border-radius: 6px; padding: 4px 8px; color: var(--flight-dim); font-size: 10px; }
+.toggle { display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 44px; font-size: 11px; font-weight: 600; cursor: pointer; color: var(--flight-ink); }
+.toggle span { font-size: 20px; color: var(--flight-accent); }
+.toggle:hover { color: var(--flight-accent); }
+.toggle:focus-visible { outline: 2px solid var(--flight-accent); outline-offset: 3px; border-radius: 4px; }
+.narration { border-top: 1px solid color-mix(in srgb, var(--flight-ink) 15%, transparent); padding-top: 12px; color: var(--flight-dim); font-size: 13px; line-height: 1.7; }
+@media (max-width: 767px), (max-height: 740px) {
+  .name { margin-top: 12px; font-size: 28px; }
+  .overview { grid-template-columns: 96px 1fr; gap: 14px; margin: 14px 0; }
+  .experience { height: 96px; }
+  .experience strong { font-size: 32px; }
+  .experience span { font-size: 8px; }
+  .focus li { padding: 6px 0; font-size: 11px; }
+}

@@ -87,6 +87,9 @@ const sairaStencil = Saira_Stencil({
   weight: "400",
   variable: "--font-saira-stencil",
   display: "swap",
+  // Next.js has no fallback metrics for Saira Stencil.
+  adjustFontFallback: false,
+  fallback: ["Arial", "sans-serif"],
 });
 
 export const metadata: Metadata = {
@@ -96,7 +99,7 @@ export const metadata: Metadata = {
     template: "%s | LOST IN SPACE",
   },
   description:
-    "Umar Suhail is a Lead Frontend Engineer and Application Developer in Abu Dhabi, UAE, with 7+ years building React, Next.js, TypeScript, and UI/UX-focused applications.",
+    "Umar Suhail is a Lead Frontend Engineer and Application Developer in Abu Dhabi, UAE, with 8+ years building React, Next.js, TypeScript, and UI/UX-focused applications.",
   keywords: [
     "Umar Suhail",
     "Umar Suhail Abu Dhabi",
@@ -129,7 +132,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "LOST IN SPACE | Umar Suhail",
     description:
-      "Umar Suhail is a Lead Frontend Engineer and Application Developer in Abu Dhabi, UAE, with 7+ years building React, Next.js, TypeScript, and UI/UX-focused applications.",
+      "Umar Suhail is a Lead Frontend Engineer and Application Developer in Abu Dhabi, UAE, with 8+ years building React, Next.js, TypeScript, and UI/UX-focused applications.",
     url: "https://umar.website",
     siteName: "LOST IN SPACE",
     locale: "en_US",

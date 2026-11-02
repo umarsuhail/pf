@@ -7,6 +7,10 @@ export type FlightCard = {
   title: string;
   description: string;
   details: string[];
+  preview?: {
+    stats: { value: string; label: string }[];
+    highlights: { label: string; title: string; text: string; href?: string }[];
+  };
   cta: string;
   align: "left" | "right";
   x: number;
@@ -58,7 +62,7 @@ export const cards: FlightCard[] = [
       "Originally from Thrissur, Kerala",
       "Specialises in UI/UX design and frontend architecture",
       "Also searched as Umer Suhail, Omer Suhail, and Umar Sohail",
-      "Stats: 7+ years experience, 6+ projects delivered, 1M+ transactions monitored, 50+ tenant configurations",
+      "Stats: 8+ years experience, 6+ projects delivered, 1M+ transactions monitored, 50+ tenant configurations",
     ],
     cta: "Profile Details",
     align: "left",
@@ -68,6 +72,18 @@ export const cards: FlightCard[] = [
   },
   {
     id: "skills",
+    preview: {
+      stats: [
+        { value: "19", label: "Technologies" },
+        { value: "13", label: "Expert skills" },
+        { value: "6", label: "Intermediate skills" },
+      ],
+      highlights: [
+        {label: "Frontend",title: "React · Next.js · TypeScript",text: "Redux, Zustand, Tailwind CSS and Material-UI."},
+        {label: "Design",title: "Figma & Adobe Creative Suite",text: "Photoshop and Illustrator; Premiere Pro and After Effects."},
+        {label: "Backend & delivery",title: "Node.js · MongoDB",text: "Git and Docker."},
+      ],
+    },
     eyebrow: "02 / Skills",
     title: "React, Next.js, TypeScript, UI/UX, and Performance",
     description:
@@ -289,6 +305,19 @@ export const cards: FlightCard[] = [
   },
   {
     id: "contact",
+    preview: {
+      stats: [
+        { value: "Abu Dhabi", label: "Based in" },
+        { value: "Frontend", label: "Project focus" },
+        { value: "UI/UX", label: "Design focus" },
+      ],
+      highlights: [
+        {label: "Email",title: "umarsuhail112@gmail.com",text: "Have a project in mind or just want to talk frontend?",href: "mailto:umarsuhail112@gmail.com"},
+        {label: "LinkedIn",title: "Umar Suhail",text: "linkedin.com/in/umar-suhail",href: "https://www.linkedin.com/in/umar-suhail"},
+        {label: "GitHub",title: "umarsuhail",text: "github.com/umarsuhail",href: "https://github.com/umarsuhail"},
+        {label: "Beyond work",title: "Cricket · Music · Photography",text: "Innovation, collaboration, excellence, learning."},
+      ],
+    },
     eyebrow: "05 / Contact",
     title: "Ready to Build Something Amazing?",
     description:
@@ -327,3 +356,36 @@ export const cardGradients = [
   "var(--flight-card-projects)",
   "var(--flight-card-experience)",
 ];
+
+// Compact card previews reuse the full project and career records.
+export function getFlightCardPreview(card: FlightCard): FlightCard["preview"] {
+  if (card.preview) return card.preview;
+  if (card.projects) return {
+    stats: [
+      { value: String(card.projects.length), label: "Selected projects" },
+      { value: String(new Set(card.projects.map(project => project.category)).size), label: "Categories" },
+      { value: "50+", label: "Tenant configurations" },
+    ],
+    highlights: card.projects.map(project => ({ label: project.category, title: project.title, text: project.description })),
+  };
+  if (card.timeline) return {
+    stats: [
+      { value: String(card.timeline.length), label: "Companies" },
+      { value: "2018", label: "Started in" },
+      { value: "UAE / India", label: "Career locations" },
+    ],
+    highlights: card.timeline.map(job => ({ label: job.period, title: job.company, text: job.role + " · " + job.location })),
+  };
+}
+
+
+export const homeInfographic = {
+  name: "Umar Suhail",
+  role: "Senior Frontend Developer",
+  experience: "8+",
+  experienceLabel: "Years experience",
+  location: "Abu Dhabi, UAE",
+  origin: "Thrissur, Kerala",
+  focus: ["Frontend architecture", "UI/UX design", "Performance"],
+  stack: ["React", "Next.js", "TypeScript"],
+};
