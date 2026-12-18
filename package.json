@@ -20,6 +20,7 @@
     "start:ats": "npm run start --workspace=@pf/ats-resume-studio",
     "lint": "eslint",
     "test:card-fit": "node --test scripts/test-card-fit.mjs",
+    "test:earth-art": "node --test scripts/test-earth-art.mjs",
     "lint:ats": "npm run lint --workspace=@pf/ats-resume-studio"
   },
   "dependencies": {
