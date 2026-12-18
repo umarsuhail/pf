@@ -7,19 +7,25 @@ import {
   Saira_Stencil,
 } from "next/font/google";
 import { SerwistProvider } from "@serwist/turbopack/react";
-import "./globals.css";
-import PageLoader from "./components/PageLoader";
-import ChromeBeforeMain from "./components/ChromeBeforeMain";
-import ChromeAfterMain from "./components/ChromeAfterMain";
-import { MISSION_THEME_INIT_SCRIPT } from "./lib/mission-theme";
-import { SpeedInsights } from "@vercel/speed-insights/next"
+import "../globals.css";
+import PageLoader from "../components/PageLoader";
+import ChromeBeforeMain from "../components/ChromeBeforeMain";
+import ChromeAfterMain from "../components/ChromeAfterMain";
+import { MISSION_THEME_INIT_SCRIPT } from "../lib/mission-theme";
+import { LocaleProvider } from "../i18n/LocaleProvider";
+import { isLocale, localeDirection, locales, type Locale } from "../i18n/config";
+import { messages } from "../i18n/messages";
+import { contactMethods } from "../data/sections";
+import { PERSON_ID } from "../lib/seo";
+import { notFound } from "next/navigation";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const marvel = localFont({
   src: [
-    { path: "../public/fonts/Marvel-Regular.ttf", weight: "400", style: "normal" },
-    { path: "../public/fonts/Marvel-Italic.ttf", weight: "400", style: "italic" },
-    { path: "../public/fonts/Marvel-Bold.ttf", weight: "700", style: "normal" },
-    { path: "../public/fonts/Marvel-BoldItalic.ttf", weight: "700", style: "italic" },
+    { path: "../../public/fonts/Marvel-Regular.ttf", weight: "400", style: "normal" },
+    { path: "../../public/fonts/Marvel-Italic.ttf", weight: "400", style: "italic" },
+    { path: "../../public/fonts/Marvel-Bold.ttf", weight: "700", style: "normal" },
+    { path: "../../public/fonts/Marvel-BoldItalic.ttf", weight: "700", style: "italic" },
   ],
   variable: "--font-marvel",
   display: "swap",
@@ -27,31 +33,31 @@ const marvel = localFont({
 });
 
 const signLeckerli = localFont({
-  src: "../public/fonts/signs/LeckerliOne-Regular.ttf",
+  src: "../../public/fonts/signs/LeckerliOne-Regular.ttf",
   variable: "--font-sign-leckerli",
   display: "block",
   fallback: ["cursive"],
 });
 const signPacifico = localFont({
-  src: "../public/fonts/signs/Pacifico-Regular.ttf",
+  src: "../../public/fonts/signs/Pacifico-Regular.ttf",
   variable: "--font-sign-pacifico",
   display: "block",
   fallback: ["cursive"],
 });
 const signSendFlowers = localFont({
-  src: "../public/fonts/signs/SendFlowers-Regular.ttf",
+  src: "../../public/fonts/signs/SendFlowers-Regular.ttf",
   variable: "--font-sign-sendflowers",
   display: "block",
   fallback: ["cursive"],
 });
 const signStyleScript = localFont({
-  src: "../public/fonts/signs/StyleScript-Regular.ttf",
+  src: "../../public/fonts/signs/StyleScript-Regular.ttf",
   variable: "--font-sign-stylescript",
   display: "block",
   fallback: ["cursive"],
 });
 const passion = localFont({
-  src: "../public/fonts/signs/PassionsConflict-Regular.ttf",
+  src: "../../public/fonts/signs/PassionsConflict-Regular.ttf",
   variable: "--font-sign-passion",
   display: "block",
   fallback: ["cursive"],
@@ -89,15 +95,18 @@ const sairaStencil = Saira_Stencil({
   display: "swap",
 });
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   metadataBase: new URL("https://umar.website"),
   title: {
-    default: "LOST IN SPACE | Umar Suhail",
+    default: messages.en.metadata.title,
     template: "%s | LOST IN SPACE",
   },
-  description:
-    "Umar Suhail is a Lead Frontend Engineer and Application Developer in Abu Dhabi, UAE, with 7+ years building React, Next.js, TypeScript, and UI/UX-focused applications.",
+  description: messages.en.metadata.description,
   keywords: [
+    "Dashboard Developer Abu Dhabi",
+    "Dashboard Development UAE",
+    "Admin Panel Developer",
+    "Full Stack Dashboard Developer",
     "Umar Suhail",
     "Umar Suhail Abu Dhabi",
     "Frontend Engineer Abu Dhabi",
@@ -127,9 +136,8 @@ export const metadata: Metadata = {
     canonical: "https://umar.website",
   },
   openGraph: {
-    title: "LOST IN SPACE | Umar Suhail",
-    description:
-      "Umar Suhail is a Lead Frontend Engineer and Application Developer in Abu Dhabi, UAE, with 7+ years building React, Next.js, TypeScript, and UI/UX-focused applications.",
+    title: messages.en.metadata.title,
+    description: messages.en.metadata.description,
     url: "https://umar.website",
     siteName: "LOST IN SPACE",
     locale: "en_US",
@@ -137,15 +145,43 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "LOST IN SPACE | Umar Suhail",
-    description:
-      "Lead Frontend Engineer and Application Developer based in Abu Dhabi, UAE.",
+    title: messages.en.metadata.title,
+    description: messages.en.metadata.description,
   },
   robots: {
     index: true,
     follow: true,
   },
 };
+
+export function generateStaticParams() {
+  return locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: LayoutProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!isLocale(locale)) return {};
+  const { title, description } = messages[locale].metadata;
+  return {
+    ...baseMetadata,
+    title: { default: title, template: "%s | LOST IN SPACE" },
+    description,
+    alternates: {
+      canonical: `/${locale}`,
+      languages: { en: "/en", de: "/de", ar: "/ar", "x-default": "/en" },
+    },
+    openGraph: {
+      ...baseMetadata.openGraph,
+      title,
+      description,
+      url: `https://umar.website/${locale}`,
+      locale: locale === "de" ? "de_DE" : locale === "ar" ? "ar_AE" : "en_US",
+    },
+    twitter: { ...baseMetadata.twitter, title, description },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -157,11 +193,12 @@ export const viewport: Viewport = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": PERSON_ID,
   name: "Umar Suhail",
   url: "https://umar.website",
-  sameAs: [
-    "https://www.instagram.com/umar_suhail_/",
-  ],
+  sameAs: contactMethods
+    .filter(({ href }) => href.startsWith("https://"))
+    .map(({ href }) => href),
   jobTitle: "Lead Frontend Engineer",
   address: {
     "@type": "PostalAddress",
@@ -169,22 +206,34 @@ const jsonLd = {
     addressCountry: "UAE",
   },
   knowsAbout: [
+    "Dashboard Development",
     "React",
     "Next.js",
     "TypeScript",
+    "Node.js",
+    "MongoDB",
     "Frontend Engineering",
     "UI/UX Design",
     "Web Development",
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+  params,
+}: LayoutProps<"/[locale]">) {
+  const { locale: localeParam } = await params;
+  if (!isLocale(localeParam)) notFound();
+  const locale: Locale = localeParam;
+
   return (
-    <html lang="en" data-mission-theme="flight" suppressHydrationWarning>
+    <html
+      lang={locale}
+      dir={localeDirection(locale)}
+      data-locale={locale}
+      data-mission-theme="flight"
+      suppressHydrationWarning
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{
@@ -199,13 +248,15 @@ export default function RootLayout({
       <body
         className={`${marvel.variable} ${plexSans.variable} ${plexMono.variable} ${sairaCondensed.variable} ${sairaStencil.variable} ${signatureFontVars} relative min-h-screen antialiased`}
       >
-        <SerwistProvider swUrl="/serwist/sw.js">
-          <PageLoader />
-          <ChromeBeforeMain />
-          <main className="relative z-10">{children}</main>
-          <ChromeAfterMain />
-          <SpeedInsights />
-        </SerwistProvider>
+        <LocaleProvider locale={locale}>
+          <SerwistProvider swUrl="/serwist/sw.js">
+            <PageLoader />
+            <ChromeBeforeMain />
+            <main className="relative z-10">{children}</main>
+            <ChromeAfterMain />
+            <SpeedInsights />
+          </SerwistProvider>
+        </LocaleProvider>
       </body>
     </html>
   );

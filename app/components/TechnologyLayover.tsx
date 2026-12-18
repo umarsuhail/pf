@@ -12,6 +12,7 @@ import {
 import { CSS_PERSPECTIVE_Z, cameraTravelFor } from "../lib/camera";
 import RadarCard from "./RadarCard";
 import { BrandIcon } from "./icons/brand-icon";
+import { useLocale } from "../i18n/LocaleProvider";
 
 const CAPTION_LEAD = 0.03;
 const CAPTION_TAIL = 0.02;
@@ -254,6 +255,7 @@ function LayoverCaption({
   isMobile: boolean;
   isStacked: boolean;
 }) {
+  const { messages } = useLocale();
   const showHistory = !isMobile;
 
   const timelineBoxRef = useRef<HTMLDivElement>(null);
@@ -297,10 +299,10 @@ function LayoverCaption({
             isMobile ? "" : "-mr-[0.42em]"
           }`}
         >
-          Skills layover
+          {messages.skills.layover}
         </p>
         <h2 className="mt-2.5 text-3xl font-semibold tracking-tight text-sky-50 sm:text-6xl">
-          Tools I use to ship
+          {messages.skills.tools}
         </h2>
       </motion.div>
 

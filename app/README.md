@@ -28,23 +28,23 @@ Do not add historical commentary back to source files.
 
 ## Route and rendering structure
 
-`layout.tsx` is the root Server Component. It installs fonts, metadata,
+`[locale]/layout.tsx` is the root Server Component. It installs fonts, metadata,
 structured data, the service-worker provider, the loader, and shared chrome.
 Interactive chrome is split through client wrappers so browser-only controls
 can load with `ssr: false` without moving the whole layout into the client
 bundle.
 
-`page.tsx` statically imports `MultiverseFlight`. Keep the import static: the
+`[locale]/page.tsx` statically imports `MultiverseFlight`. Keep the import static: the
 home route needs server-rendered content, and dynamically importing a Client
 Component from this Server Component does not create a useful route split.
 
-`[section]/page.tsx` provides crawlable detail routes for the same data used by
+`[locale]/[section]/page.tsx` provides crawlable detail routes for the same data used by
 the flight. `generateStaticParams` is the route inventory. The resume remains
 a direct file download and does not receive a detail route.
 
 `ChromeBeforeMain` mounts scrolling, cockpit controls, the skip control, and
 the dial. `ChromeAfterMain` mounts the assistant. These components are shared
-across routes, but flight-only controls must return nothing away from `/`.
+across routes, but flight-only controls must return nothing away from a locale root.
 
 ## The three coordinate systems
 

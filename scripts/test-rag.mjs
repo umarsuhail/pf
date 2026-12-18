@@ -18,6 +18,8 @@ for (const [query, expected] of [
   ['What accessibility experience does he have?', 'WCAG'],
   ['Tell me about the telecom onboarding project', 'Telecom Onboarding'],
   ['What certifications does he have?', 'Udemy'],
+  ['Can he build a dashboard with a backend?', 'API and database together'],
+  ['Has he built anything for courier deliveries?', 'face recognition KYC'],
 ]) {
   const results = retrieve(query);
   assert.ok(results.some(p => p.text.toLowerCase().includes(expected.toLowerCase())), query);

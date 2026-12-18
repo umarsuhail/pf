@@ -7,6 +7,8 @@ import { progressFromScroll } from "../data/flightTimeline";
 import { playTick, primeTicks } from "../lib/tick-sound";
 import DialPlayButton from "./DialPlayButton";
 import NavigatorShell from "./NavigatorShell";
+import { stripLocale } from "../i18n/config";
+import { useLocale } from "../i18n/LocaleProvider";
 
 function scrollToProgress(p: number) {
   window.dispatchEvent(
@@ -116,6 +118,7 @@ const COMPACT_MAX_DIAL_SCALE = 2.25;
 const DESKTOP_MAX_DIAL_SCALE = 1.7;
 
 export default function ScrollDial() {
+  const { messages } = useLocale();
   const pathname = usePathname();
   const [compact, setCompact] = useState(
     () => typeof window !== "undefined" && window.matchMedia(COMPACT_QUERY).matches,
@@ -484,9 +487,10 @@ export default function ScrollDial() {
     return () => window.removeEventListener("flight-loop-progress", onLoopProgress);
   }, []);
 
-  if (pathname !== "/") return null;
+  if (stripLocale(pathname) !== "/") return null;
 
-  const sectionLabel = stops.find((s) => s.id === activeId)?.label ?? stops[0]?.label ?? "";
+  const activeStop = stops.find((s) => s.id === activeId) ?? stops[0];
+  const sectionLabel = messages.sections[activeStop?.id] ?? activeStop?.label ?? "";
   const activeLabel = loopReady ? "The end is the beginning" : sectionLabel;
   const activeIndex = stops.findIndex((s) => s.id === activeId);
   const pad = (n: number) => String(n).padStart(2, "0");
@@ -520,7 +524,7 @@ export default function ScrollDial() {
           {activeLabel}
         </span>
       </div>
-      <NavigatorShell label="rotary dial" placement="inline">
+      <NavigatorShell placement="inline">
       <div
         className={
           compact

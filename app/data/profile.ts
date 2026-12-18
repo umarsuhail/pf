@@ -15,6 +15,12 @@ export const skills = [
 
 export const projects = [
   {
+    name: "Courier Monitoring Dashboard",
+    about:
+      "Built a real-time courier monitoring dashboard. A delivery is assigned to a person, their journey is monitored live, identity is verified with face recognition KYC, and the delivery is tracked through to delivered.",
+    stacks: [],
+  },
+  {
     name: "Dashboard v2 — Transaction & Revenue Monitoring",
     about:
       "Led migration of a legacy Angular multi-tenant transaction and operations dashboard into a fast, component-driven Next.js + TypeScript frontend. Implemented multi-tenant support, role/permission access, transaction monitoring, KYC workflows, billing analytics, secure document/media handling, and server-side APIs for exports and heavy operations.",
@@ -36,10 +42,10 @@ export const projects = [
     name: "Get-Life",
     about:
       "Designed and developed dynamic UI components and pages for GetLife Insurance UK using Gatsby.js, TypeScript, and Tailwind CSS.",
-    stacks: ["Angular.js", "JavaScript", "HTML", "CSS", "Bootstrap"],
+    stacks: ["Gatsby.js", "TypeScript", "Tailwind CSS"],
   },
   {
-    name: "Confidential",
+    name: "U.S. Insurance Platform",
     about:
       "Designed and developed dynamic UI components and pages for a leading U.S.-based insurance company using React.js, Node.js, Redux, and Bootstrap.",
     stacks: ["React.js", "Redux-saga", "HTML", "CSS", "Bootstrap"],

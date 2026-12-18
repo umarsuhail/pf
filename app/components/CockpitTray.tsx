@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cards } from "../data/sections";
@@ -26,8 +27,12 @@ import {
   TRACK_RANDOM,
 } from "../lib/visit-history";
 import AutopilotPrompt from "./AutopilotPrompt";
+import { ActivityIcon } from "./icons/activity";
 import { CardIcon } from "./icons/card-icon";
+import { UserIcon } from "./icons/user";
 import type { AnimatedIconHandle } from "./icons/card-icon";
+import { stripLocale } from "../i18n/config";
+import { useLocale } from "../i18n/LocaleProvider";
 import {
   BrushedGrain,
   METAL_SURFACE,
@@ -41,6 +46,13 @@ const stops = cards.map((card) => ({
   code: card.eyebrow.split("/")[0].trim(),
   label: card.eyebrow.split("/").slice(1).join("/").trim() || card.id,
 }));
+
+// Pages that sit off the flight. They are not stops: no number, no leg of the
+// autopilot, and nothing for the dial to turn to.
+const offFlightPages = [
+  { id: "dashboards", Icon: ActivityIcon },
+  { id: "about", Icon: UserIcon },
+];
 
 const CONSOLE_OPEN = { duration: 0.42, ease: [0.22, 1, 0.36, 1] } as const;
 const CONSOLE_CLOSE = { duration: 0.24, ease: [0.4, 0, 1, 1] } as const;
@@ -119,6 +131,7 @@ function EquipmentBay({
 }
 
 export default function CockpitTray() {
+  const { messages, href: localizedHref } = useLocale();
   const navigatorUi = useNavigatorUi();
   // Read when the prompt opens rather than on every render: the visit count
   // does not change while the page is open.
@@ -128,6 +141,7 @@ export default function CockpitTray() {
     () => false,
   );
   const pathname = usePathname();
+  const isFlightRoute = stripLocale(pathname) === "/";
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [activeId, setActiveId] = useState("home");
@@ -580,9 +594,9 @@ export default function CockpitTray() {
       setAskLaunch(false);
       if (useFullscreen) enterFullscreen();
 
-      if (pathname !== "/") {
+      if (!isFlightRoute) {
         sessionStorage.setItem("autopilot-pending", "1");
-        router.push("/");
+        router.push(localizedHref("/"));
         return;
       }
 
@@ -590,7 +604,7 @@ export default function CockpitTray() {
         new CustomEvent("flight-autopilot", { detail: { action: "start" } }),
       );
     },
-    [enterFullscreen, pathname, router],
+    [enterFullscreen, isFlightRoute, localizedHref, router],
   );
 
   const toggleAutopilot = useCallback(() => {
@@ -601,7 +615,7 @@ export default function CockpitTray() {
       return;
     }
 
-    if (isPaused && pathname === "/") {
+    if (isPaused && isFlightRoute) {
       resumeAudio();
       setIsOpen(false);
       if (fullscreenChoiceRef.current) enterFullscreen();
@@ -616,7 +630,7 @@ export default function CockpitTray() {
     // fullscreen would hide them from exactly the visitors with the least
     // room to spare.
     setAskLaunch(true);
-  }, [isPaused, isRunning, pathname, resumeAudio, enterFullscreen]);
+  }, [isPaused, isRunning, isFlightRoute, resumeAudio, enterFullscreen]);
 
   useEffect(() => {
     const onState = (event: Event) => {
@@ -664,8 +678,8 @@ export default function CockpitTray() {
     setActiveId(id);
     setIsOpen(false);
 
-    if (pathname !== "/") {
-      router.push(id === "home" ? "/" : `/${id}`);
+    if (!isFlightRoute) {
+      router.push(localizedHref(id === "home" ? "/" : `/${id}`));
       return;
     }
 
@@ -681,9 +695,10 @@ export default function CockpitTray() {
     toggleNavigatorUi();
   };
 
-  const routeId = pathname.split("/").filter(Boolean)[0];
+  const routeId = stripLocale(pathname).split("/").filter(Boolean)[0];
   const visibleActiveId =
-    pathname === "/" || !stops.some((stop) => stop.id === routeId)
+    isFlightRoute ||
+    ![...stops, ...offFlightPages].some((page) => page.id === routeId)
       ? activeId
       : routeId;
 
@@ -830,11 +845,25 @@ export default function CockpitTray() {
                               stopIconRefs.current[stop.id] = el;
                             }}
                           />
-                          {stop.label}
+                          {messages.sections[stop.id] ?? stop.label}
                         </span>
                       </motion.button>
                     );
                   })}
+                  {offFlightPages.map(({ id, Icon }) => (
+                    <Link
+                      key={id}
+                      href={localizedHref(`/${id}`)}
+                      onClick={() => setIsOpen(false)}
+                      aria-current={routeId === id ? "page" : undefined}
+                      className="mission-console-stop group relative flex flex-col items-start justify-end gap-1 overflow-hidden rounded-lg border px-2.5 py-2 text-left transition-colors"
+                    >
+                      <span className="mission-console-label flex items-center gap-1.5 text-[11px] font-semibold uppercase leading-tight tracking-[0.04em]">
+                        <Icon size={11} aria-hidden="true" />
+                        {messages.sections[id]}
+                      </span>
+                    </Link>
+                  ))}
                 </div>
 
                 <div className="mission-console-well relative z-10 mt-3 flex items-center gap-3 rounded-lg border px-3 py-2">
@@ -878,9 +907,9 @@ export default function CockpitTray() {
                     </p>
                     <p className="truncate text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-100/90">
                       {isRunning
-                        ? (stops[leg]?.label ?? "Departing")
+                        ? (messages.sections[stops[leg]?.id] ?? stops[leg]?.label ?? "Departing")
                         : isPaused
-                          ? `Paused at ${stops[leg]?.label ?? "current position"}`
+                          ? `Paused at ${messages.sections[stops[leg]?.id] ?? stops[leg]?.label ?? "current position"}`
                           : "Sit back — it flies itself"}
                     </p>
                     <span className="mt-1 block h-[3px] w-full overflow-hidden rounded-full bg-white/10">
@@ -1007,21 +1036,18 @@ export default function CockpitTray() {
               </svg>
             </button>
 
-            {pathname === "/" && (
+            {isFlightRoute && (
               <>
                 <span aria-hidden="true" className="relative z-10 h-3 w-px bg-white/15" />
 
                 <button
                   type="button"
                   onClick={toggleSidenav}
-                  // Three instruments now, so the press is a ring rather
-                  // than a switch and the label names the next one along.
+                  // Two instruments, so the label names the other one.
                   aria-label={
                     navigatorUi === "dial"
-                      ? "Switch to the route track"
-                      : navigatorUi === "infinity"
-                        ? "Switch to the route drum"
-                        : "Switch to the bezel dial"
+                      ? "Switch to the route drum"
+                      : "Switch to the bezel dial"
                   }
                   className={`relative z-10 flex h-5 w-5 items-center justify-center rounded-full transition-colors ${
                     navigatorUi === "dial"

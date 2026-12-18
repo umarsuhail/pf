@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { useLocale } from "../i18n/LocaleProvider";
 
 export default function ExpandableText({
   children,
@@ -23,6 +24,7 @@ export default function ExpandableText({
   resetKey?: number;
   onExpandedChange?: (expanded: boolean) => void;
 }) {
+  const { messages } = useLocale();
   const [expanded, setExpanded] = useState(false);
 
   const [prevForceExpanded, setPrevForceExpanded] = useState(forceExpanded);
@@ -67,7 +69,7 @@ export default function ExpandableText({
         aria-expanded={expanded}
         className={`flight-copy-toggle relative z-10 mt-1.5 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.2em] transition-colors ${toggleClassName}`}
       >
-        {expanded ? "Show less" : "Read more"}
+        {expanded ? messages.common.showLess : messages.common.readMore}
         <svg
           width="9"
           height="9"

@@ -1,6 +1,16 @@
 
 import { NARRATION_SCRIPT } from "./narration";
 
+export const contactMethods = [
+  { label: "Email", value: "umarsuhail112@gmail.com", href: "mailto:umarsuhail112@gmail.com", featured: true },
+  { label: "Phone", value: "+971 551 912 074", href: "tel:+971551912074", featured: true },
+  { label: "Phone", value: "+971 568 323 258", href: "tel:+971568323258" },
+  { label: "Phone", value: "+91 949 765 6243", href: "tel:+919497656243" },
+  { label: "LinkedIn", value: "linkedin.com/in/umar-suhail", href: "https://linkedin.com/in/umar-suhail", featured: true },
+  { label: "GitHub", value: "github.com/umarsuhail", href: "https://github.com/umarsuhail" },
+  { label: "Instagram", value: "instagram.com/umarsuhail__", href: "https://instagram.com/umarsuhail__" },
+] as const;
+
 export type FlightCard = {
   id: string;
   eyebrow: string;
@@ -104,14 +114,16 @@ export const cards: FlightCard[] = [
     eyebrow: "03 / Projects",
     title: "Enterprise Products, Intelligent Platforms & Digital Experiences",
     description:
-      "A selection of products I’ve designed and built across enterprise dashboards, biometric and identity platforms, AI-powered applications, workflow systems, and developer-focused tools — combining scalable frontend architecture with thoughtful, high-performance user experiences..",
+      "A selection of products I’ve designed and built across enterprise dashboards, biometric and identity platforms, AI-powered applications, workflow systems, and developer-focused tools — combining scalable frontend architecture with thoughtful, high-performance user experiences.",
     details: [
+      "UAE ICP Dashboard: a multi-tenant RHServ monitoring dashboard for banks, telecoms and partners, built in a very short time (Next.js, React, TypeScript)",
+      "Courier Monitoring Dashboard: assign a delivery to a courier, follow the journey in real time, verify identity with face recognition KYC, and track it to delivered",
       "Dashboard v2 — Transaction & Revenue Monitoring: migrated a legacy Angular multi-tenant dashboard to Next.js + TypeScript, with role/permission access, KYC workflows, and billing analytics (Next.js, React, TypeScript, Node.js, Docker)",
       "AI Chatbots: AI-powered chatbot interfaces and a real-time monitoring dashboard for accident assessment and reporting (React.js, JavaScript, HTML, CSS, Bootstrap)",
       "Loyalty Platform: a high-performance Next.js app built to boost customer engagement and retention (Next.js, TypeScript, Tailwind CSS)",
       "Get-Life: dynamic UI components and pages for GetLife Insurance UK (Gatsby.js, TypeScript, Tailwind CSS)",
-      "Confidential: UI components and pages for a leading U.S.-based insurance company (React.js, Node.js, Redux-saga, Bootstrap)",
-      "Portfolio: interactive scroll-driven 3D portfolio experience",
+      "U.S. Insurance Platform: UI components and pages for a leading U.S.-based insurance company (React.js, Node.js, Redux-saga, Bootstrap)",
+      "Portfolio: interactive scroll-driven portfolio experience",
     ],
     cta: "Project Details",
     align: "right",
@@ -120,10 +132,26 @@ export const cards: FlightCard[] = [
     tone: "dark",
     projects: [
       {
+        title: "UAE ICP Dashboard",
+        description:
+          "A multi-tenant RHServ dashboard for UAE ICP — one port across 50+ banks, telecoms and partners — built in a very short time.",
+        image: "/icpdb.png",
+        imageFit: "contain",
+        category: "Dashboards",
+        stack: ["Next.js", "React", "TypeScript"],
+      },
+      {
+        title: "Courier Monitoring Dashboard",
+        description:
+          "A real-time dashboard for deliveries: assign a job to a courier, follow the journey live, verify identity with face recognition KYC, and track it through to delivered.",
+        category: "Dashboards",
+        // Umar has not named the stack yet. Leave it empty rather than guess.
+        stack: [],
+      },
+      {
         title: "Enterprise Dashboard — Transaction & Revenue Monitoring",
         description:
           "A multi-tenant analytics dashboard for real-time transaction monitoring, revenue tracking, and advanced reporting.",
-        image: "/images/projects/4.png",
         category: "Dashboards",
         stack: ["Next.js", "React", "TypeScript", "Node.js"],
       },
@@ -131,19 +159,8 @@ export const cards: FlightCard[] = [
         title: "Telecom Transaction Monitoring Dashboard",
         description:
           "A real-time dashboard for monitoring telecom transactions — live volumes, sales and revenue trends, and at-a-glance operational KPIs.",
-        image: "/sales-dashboard.png",
         category: "Dashboards",
         stack: ["React", "TypeScript", "Data Visualization"],
-      },
-      {
-        // TODO(umar): the copy here is a placeholder — the artwork is yours
-        // but nothing in the repo describes this project. Replace the
-        // description, category and stack with the real ones before shipping.
-        title: "Flight Booking Platform",
-        description: "PLACEHOLDER — describe this project.",
-        image: "/space/flightbooking.png",
-        category: "Platforms",
-        stack: [],
       },
       {
         title: "Biometric Identity & Recognition Platform",
@@ -156,8 +173,6 @@ export const cards: FlightCard[] = [
         title: "AI-Powered Visual Assistant",
         description:
           "A real-time monitoring dashboard for automated accident assessment, pairing computer vision with visual reporting.",
-        image: "/images/projects/5.png",
-        imageFit: "contain",
         category: "AI/ML",
         stack: ["React.js", "JavaScript", "HTML/CSS", "Bootstrap"],
       },
@@ -165,8 +180,6 @@ export const cards: FlightCard[] = [
         title: "Tenant & Configuration Management Platform",
         description:
           "A dynamic platform for tenant onboarding, configuration workflows, and role-based access management.",
-        image: "/images/projects/3.png",
-        imageFit: "contain",
         category: "Enterprise",
         stack: ["Next.js", "TypeScript", "Node.js"],
       },
@@ -174,8 +187,6 @@ export const cards: FlightCard[] = [
         title: "AI Chatbot & Monitoring Systems",
         description:
           "AI-powered chatbot interfaces paired with a real-time monitoring dashboard for operational reporting.",
-        image: "/images/projects/2.png",
-        imageFit: "contain",
         category: "Productivity",
         stack: ["React.js", "JavaScript", "Socket.io"],
       },
@@ -185,7 +196,9 @@ export const cards: FlightCard[] = [
           "ATS-friendly resume builder with live editing, styling, preview, and PDF/TeX export.",
         category: "Tools",
         stack: ["Next.js", "TypeScript", "Tailwind CSS", "LaTeX"],
-        href: process.env.NEXT_PUBLIC_ATS_STUDIO_URL ?? "http://localhost:3010",
+        ...(process.env.NEXT_PUBLIC_ATS_STUDIO_URL
+          ? { href: process.env.NEXT_PUBLIC_ATS_STUDIO_URL }
+          : {}),
       },
     ],
   },
@@ -224,10 +237,6 @@ export const cards: FlightCard[] = [
           "Owned the UI layer for identity and recognition tooling.",
         ],
         stack: ["Next.js", "React", "TypeScript", "Computer Vision"],
-        projects: [
-          { name: "Biometric Identity Platform", note: "PLACEHOLDER \u2014 describe this." },
-          { name: "Recognition Dashboard", note: "PLACEHOLDER \u2014 describe this." },
-        ],
       },
       {
         company: "Epixel Solutions",
@@ -244,10 +253,6 @@ export const cards: FlightCard[] = [
           "Led delivery of MLM and enterprise frontend products.",
         ],
         stack: ["Next.js", "React", "TypeScript", "Node.js"],
-        projects: [
-          { name: "MLM Platform", note: "PLACEHOLDER \u2014 describe this." },
-          { name: "Tenant & Configuration Management", note: "PLACEHOLDER \u2014 describe this." },
-        ],
       },
       {
         company: "Aspire Systems",
@@ -263,9 +268,6 @@ export const cards: FlightCard[] = [
           "Integrated REST APIs across multiple client engagements.",
         ],
         stack: ["React", "Redux", "JavaScript", "REST"],
-        projects: [
-          { name: "Client Delivery Work", note: "PLACEHOLDER \u2014 name the engagements." },
-        ],
       },
       {
         company: "Uvionics Tech India Pvt Ltd",
@@ -281,9 +283,6 @@ export const cards: FlightCard[] = [
           "Moved from Bootstrap templates into React.",
         ],
         stack: ["React", "JavaScript", "HTML/CSS", "Bootstrap"],
-        projects: [
-          { name: "Component Library", note: "PLACEHOLDER \u2014 describe this." },
-        ],
       },
     ],
   },
@@ -292,13 +291,9 @@ export const cards: FlightCard[] = [
     eyebrow: "05 / Contact",
     title: "Ready to Build Something Amazing?",
     description:
-      "Have a project in mind or just want to talk frontend? I'm based in Abu Dhabi, open to new opportunities, and always happy to connect.",
+      "Need a dashboard, a web app, or a frontend for a backend you already have? I'm based in Abu Dhabi, open to new opportunities, and always happy to connect.",
     details: [
-      "Email: umarsuhail112@gmail.com",
-      "Phone: +971 551 912 074 / +971 568 323 258 / +91 949 765 6243",
-      "LinkedIn: linkedin.com/in/umar-suhail",
-      "GitHub: github.com/umarsuhail",
-      "Instagram: instagram.com/umarsuhail__",
+      ...contactMethods.map(({ label, value }) => `${label}: ${value}`),
       "Values: innovation, collaboration, excellence, learning",
       "Interests: cricket, music, photography",
     ],

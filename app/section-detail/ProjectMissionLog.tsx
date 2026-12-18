@@ -6,19 +6,12 @@ import type { FlightCard } from "../data/sections";
 import { ProjectVisual } from "./ProjectVisual";
 import { ArrowLeftIcon } from "../components/icons/arrow-left";
 import { ArrowRightIcon } from "../components/icons/arrow-right";
+import { useLocale } from "../i18n/LocaleProvider";
 
 type Project = NonNullable<FlightCard["projects"]>[number];
 
 function fileNumber(index: number) {
   return `03-${String(index + 1).padStart(2, "0")}`;
-}
-
-function PendingNote() {
-  return (
-    <p className="mission-pending">
-      Case-study details pending Umar&apos;s notes.
-    </p>
-  );
 }
 
 function MissionDossier({
@@ -30,6 +23,7 @@ function MissionDossier({
   index: number;
   onClose: () => void;
 }) {
+  const { messages } = useLocale();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -60,22 +54,20 @@ function MissionDossier({
       <header className="mission-dossier-bar">
         <button ref={closeRef} type="button" onClick={onClose} className="mission-button mission-back">
           <ArrowLeftIcon size={14} aria-hidden="true" />
-          Mission log
+          {messages.projects.missionLog}
         </button>
-        <p>Mission {fileNumber(index)}</p>
-        <span className="mission-status">Selected work</span>
+        <p>{messages.projects.mission} {fileNumber(index)}</p>
+        <span className="mission-status">{messages.projects.selectedWork}</span>
       </header>
 
       <div className="mission-dossier-scroll">
         <article className="mission-dossier-inner">
           <div className="mission-dossier-intro">
-            <p className="mission-code">Project dossier / {project.category}</p>
+            <p className="mission-code">{messages.projects.projectDossier} / {project.category}</p>
             <h1 id={titleId}>{project.title}</h1>
             <p className="mission-lede">{project.description}</p>
             <dl className="mission-facts">
-              <div><dt>Role</dt><dd>To be added</dd></div>
-              <div><dt>Timeframe</dt><dd>To be added</dd></div>
-              <div><dt>Status</dt><dd>Selected work</dd></div>
+              <div><dt>{messages.projects.status}</dt><dd>{messages.projects.selectedWork}</dd></div>
             </dl>
           </div>
 
@@ -83,45 +75,22 @@ function MissionDossier({
             <ProjectVisual project={project} sizes="100vw" padding="p-4" priority />
           </figure>
 
-          <div className="mission-chapters">
-            <section>
-              <p className="mission-chapter-no">01 / Challenge</p>
-              <h2>What needed to change</h2>
-              <p>{project.description}</p>
-            </section>
-            <section>
-              <p className="mission-chapter-no">02 / My role</p>
-              <h2>What I owned</h2>
-              <PendingNote />
-            </section>
-            <section>
-              <p className="mission-chapter-no">03 / Decisions</p>
-              <h2>Choices that shaped the build</h2>
-              <PendingNote />
-            </section>
-            <section>
-              <p className="mission-chapter-no">04 / Solution</p>
-              <h2>How the system works</h2>
-              <PendingNote />
-            </section>
-            <section>
-              <p className="mission-chapter-no">05 / Technology</p>
-              <h2>Systems used</h2>
-              <ul className="mission-chips">
-                {project.stack.map((technology) => <li key={technology}>{technology}</li>)}
-              </ul>
-            </section>
-            <section>
-              <p className="mission-chapter-no">06 / Results</p>
-              <h2>What improved</h2>
-              <PendingNote />
-            </section>
-          </div>
+          {project.stack.length > 0 && (
+            <div className="mission-chapters">
+              <section>
+                <p className="mission-chapter-no">01 / {messages.projects.technology}</p>
+                <h2>{messages.projects.systemsUsed}</h2>
+                <ul className="mission-chips">
+                  {project.stack.map((technology) => <li key={technology}>{technology}</li>)}
+                </ul>
+              </section>
+            </div>
+          )}
 
           <footer className="mission-dossier-footer">
-            <p>End of mission {fileNumber(index)}</p>
+            <p>{messages.projects.endMission} {fileNumber(index)}</p>
             <button type="button" onClick={onClose} className="mission-button mission-button-hot">
-              Return to projects <ArrowRightIcon size={14} aria-hidden="true" />
+              {messages.projects.return} <ArrowRightIcon size={14} aria-hidden="true" />
             </button>
           </footer>
         </article>
@@ -131,13 +100,15 @@ function MissionDossier({
 }
 
 export function ProjectMissionLog({ projects }: { projects: Project[] }) {
-  const [category, setCategory] = useState("All");
+  const { messages } = useLocale();
+  const allLabel = messages.common.all;
+  const [category, setCategory] = useState(allLabel);
   const [selected, setSelected] = useState<number | null>(null);
   const returnFocusRef = useRef<HTMLButtonElement | null>(null);
-  const categories = ["All", ...Array.from(new Set(projects.map((project) => project.category)))];
+  const categories = [allLabel, ...Array.from(new Set(projects.map((project) => project.category)))];
   const visibleProjects = projects
     .map((project, index) => ({ project, index }))
-    .filter(({ project }) => category === "All" || project.category === category);
+    .filter(({ project }) => category === allLabel || project.category === category);
 
   const closeDossier = () => {
     setSelected(null);
@@ -149,13 +120,13 @@ export function ProjectMissionLog({ projects }: { projects: Project[] }) {
       <section className="mission-log" aria-labelledby="mission-log-title">
         <header className="mission-log-head">
           <div>
-            <p className="mission-code">03 / Selected work</p>
-            <h1 id="mission-log-title">Mission log</h1>
+            <p className="mission-code">03 / {messages.projects.selectedWork}</p>
+            <h1 id="mission-log-title">{messages.projects.missionLog}</h1>
           </div>
-          <p>Project files covering product interfaces, enterprise systems, and frontend architecture.</p>
+          <p>{messages.projects.intro}</p>
         </header>
 
-        <div className="mission-filter" role="group" aria-label="Filter project files">
+        <div className="mission-filter" role="group" aria-label={messages.projects.filter}>
           {categories.map((item) => (
             <button
               key={item}
@@ -194,11 +165,11 @@ export function ProjectMissionLog({ projects }: { projects: Project[] }) {
                       setSelected(index);
                     }}
                   >
-                    Open mission dossier
+                    {messages.projects.openDossier}
                   </button>
                   {project.href && (
                     <a className="mission-button" href={project.href} target="_blank" rel="noreferrer">
-                      Open live project
+                      {messages.projects.openLive}
                     </a>
                   )}
                 </div>

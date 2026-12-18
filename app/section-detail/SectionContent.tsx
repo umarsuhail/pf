@@ -17,7 +17,6 @@ import { HistoryIcon } from "../components/icons/history";
 import { SparklesIcon } from "../components/icons/sparkles";
 import { BrandIcon } from "../components/icons/brand-icon";
 import type { AnimatedIconHandle } from "../components/icons/card-icon";
-import { cards as allCards } from "../data/sections";
 import type { FlightCard } from "../data/sections";
 import { getSkillGroups } from "../data/skillGroups";
 import CallbackForm from "../components/CallbackForm";
@@ -25,6 +24,7 @@ import NarratedText from "../components/NarratedText";
 import HandwritingText from "../components/TypoGraphyHand";
 import { ProjectMissionLog } from "./ProjectMissionLog";
 import { SkillsShowcase } from "./SkillsShowcase";
+import { useLocale } from "../i18n/LocaleProvider";
 
 const RESUME_PDF_URL = "/umar-suhail-resume-2026.pdf";
 
@@ -92,6 +92,12 @@ export function SectionContent({
   previous: FlightCard;
   next: FlightCard;
 }) {
+  const {
+    messages,
+    cards: allCards,
+    contactMethods,
+    href: localizedHref,
+  } = useLocale();
   const backArrowRef = useRef<AnimatedIconHandle>(null);
   const previousArrowRef = useRef<AnimatedIconHandle>(null);
   const nextArrowRef = useRef<AnimatedIconHandle>(null);
@@ -100,7 +106,7 @@ export function SectionContent({
 
   const homeTechItems = useMemo(
     () => getSkillGroups(allCards.find((c) => c.id === "skills")?.details ?? []).flatMap((g) => g.items),
-    [],
+    [allCards],
   );
 
   const containerVariants: Variants = {
@@ -135,13 +141,13 @@ export function SectionContent({
       >
         <motion.div variants={itemVariants}>
           <Link
-            href="/"
+            href={localizedHref("/")}
             className="detail-back-link group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.24em] transition-colors"
             onMouseEnter={() => backArrowRef.current?.startAnimation()}
             onMouseLeave={() => backArrowRef.current?.stopAnimation()}
           >
             <ArrowLeftIcon ref={backArrowRef} size={14} aria-hidden="true" />
-            Back to the flight
+            {messages.navigation.backToFlight}
           </Link>
         </motion.div>
 
@@ -155,26 +161,24 @@ export function SectionContent({
                 <Eyebrow card={card} />
                 <h1 className="mt-6 text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
                   <HandwritingText className="detail-ink block">
-                    <span className="block">Hi, I&apos;m</span>
+                    <span className="block">{messages.home.greeting}</span>
                     <span className="detail-accent block">Umar Suhail</span>
                   </HandwritingText>
                 </h1>
                 <p className="detail-status-pill mt-6 inline-flex flex-wrap items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium">
-                  Lead Frontend Engineer
+                  {messages.home.role}
                   <span className="detail-positive-dot h-1 w-1 rounded-full" aria-hidden="true" />
-                  7+ Years Experience
+                  {messages.home.experience}
                 </p>
                 <p className="detail-copy mt-6 max-w-[62ch] text-lg leading-relaxed sm:text-xl lg:text-[1.375rem]">
-                  I build modern, scalable, and high-performance web applications with a strong
-                  focus on clean UI, great user experience, and solving real-world problems
-                  through code.
+                  {messages.home.intro}
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Link
-                    href="/projects"
+                    href={localizedHref("/projects")}
                     className="detail-action-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold hover:-translate-y-0.5"
                   >
-                    View My Work
+                    {messages.home.viewWork}
                     <ArrowRightIcon size={14} aria-hidden="true" />
                   </Link>
                   <a
@@ -182,9 +186,15 @@ export function SectionContent({
                     download
                     className="detail-action-secondary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold hover:-translate-y-0.5"
                   >
-                    Download CV
+                    {messages.home.downloadCv}
                     <DownloadIcon size={14} aria-hidden="true" />
                   </a>
+                  <Link
+                    href={localizedHref("/dashboards")}
+                    className="detail-action-secondary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold hover:-translate-y-0.5"
+                  >
+                    {messages.flight.needDashboard}
+                  </Link>
                 </div>
               </div>
 
@@ -214,14 +224,14 @@ export function SectionContent({
               variants={itemVariants}
               className="detail-surface mt-10 grid grid-cols-2 gap-3 rounded-2xl border p-4 sm:grid-cols-4 sm:p-6"
             >
-              {HOME_STATS.map(({ Icon, value, label }) => (
+              {HOME_STATS.map(({ Icon, value, label }, index) => (
                 <div key={label} className="flex items-center gap-3">
                   <span className="detail-icon inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border">
                     <Icon size={16} aria-hidden="true" />
                   </span>
                   <div>
                     <p className="detail-ink text-lg font-semibold">{value}</p>
-                    <p className="detail-muted text-xs">{label}</p>
+                    <p className="detail-muted text-xs">{messages.home.stats[index] ?? label}</p>
                   </div>
                 </div>
               ))}
@@ -229,7 +239,7 @@ export function SectionContent({
 
             <motion.div variants={itemVariants} className="mt-16 grid gap-10 lg:grid-cols-2 lg:gap-14">
               <div>
-                <h2 className="detail-ink text-lg font-semibold">What I Do</h2>
+                <h2 className="detail-ink text-lg font-semibold">{messages.home.whatIDo}</h2>
                 <div className="detail-rule mt-4 h-px w-12" />
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
                   {WHAT_I_DO.map(({ Icon, title, description }) => (
@@ -244,7 +254,7 @@ export function SectionContent({
                 </div>
               </div>
               <div>
-                <h2 className="detail-ink text-lg font-semibold">Tech I Work With</h2>
+                <h2 className="detail-ink text-lg font-semibold">{messages.home.tech}</h2>
                 <div className="detail-rule mt-4 h-px w-12" />
                 <div className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-5">
                   {homeTechItems.map((item) => (
@@ -288,6 +298,13 @@ export function SectionContent({
         {card.id === "projects" && (
           <motion.div variants={itemVariants} className="mt-12">
             <ProjectMissionLog projects={projects} />
+            <Link
+              href={localizedHref("/dashboards")}
+              className="detail-action-primary mt-10 inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold hover:-translate-y-0.5"
+            >
+              {messages.flight.needDashboard}
+              <ArrowRightIcon size={14} aria-hidden="true" />
+            </Link>
           </motion.div>
         )}
 
@@ -295,7 +312,7 @@ export function SectionContent({
           <motion.section variants={itemVariants} className="mt-16">
             <div className="flex items-center gap-4">
               <h2 className="detail-muted text-xs font-semibold uppercase tracking-[0.32em]">
-                Career Timeline
+                {messages.experience.timeline}
               </h2>
               <div className="detail-rule h-px flex-1" />
             </div>
@@ -319,7 +336,21 @@ export function SectionContent({
               </p>
 
               <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
-                {card.details.map((line) => {
+                {contactMethods.map(({ label, value, href }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    className="detail-surface-subtle rounded-2xl border px-5 py-4 transition-colors hover:border-[var(--mission-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mission-accent)]"
+                  >
+                    <p className="detail-muted text-[10px] font-semibold uppercase tracking-widest">
+                      {label}
+                    </p>
+                    <p className="detail-ink mt-1 break-words text-sm leading-relaxed">
+                      {value}
+                    </p>
+                  </a>
+                ))}
+                {card.details.slice(contactMethods.length).map((line) => {
                   const { label, value } = parseContactLine(line);
                   return (
                     <div
@@ -349,17 +380,17 @@ export function SectionContent({
 
         <motion.nav
           variants={itemVariants}
-          aria-label="Other sections"
+          aria-label={messages.navigation.otherSections}
           className="detail-line mt-20 flex flex-col gap-6 border-t pt-10 sm:flex-row sm:items-center sm:justify-between"
         >
           <Link
-            href={`/${previous.id}`}
+            href={localizedHref(`/${previous.id}`)}
             className="detail-back-link group flex flex-col items-start gap-1 transition-colors"
             onMouseEnter={() => previousArrowRef.current?.startAnimation()}
             onMouseLeave={() => previousArrowRef.current?.stopAnimation()}
           >
             <span className="detail-muted text-xs font-semibold uppercase tracking-widest">
-              Previous
+              {messages.navigation.previous}
             </span>
             <div className="detail-copy flex items-center gap-3 text-sm font-medium">
               <ArrowLeftIcon ref={previousArrowRef} size={16} aria-hidden="true" />
@@ -367,13 +398,13 @@ export function SectionContent({
             </div>
           </Link>
           <Link
-            href={`/${next.id}`}
+            href={localizedHref(`/${next.id}`)}
             className="detail-back-link group flex flex-col items-start gap-1 transition-colors sm:items-end"
             onMouseEnter={() => nextArrowRef.current?.startAnimation()}
             onMouseLeave={() => nextArrowRef.current?.stopAnimation()}
           >
             <span className="detail-muted text-xs font-semibold uppercase tracking-widest">
-              Next
+              {messages.navigation.next}
             </span>
             <div className="detail-copy flex items-center gap-3 text-sm font-medium">
               <span>{next.eyebrow.replace(/^\d+\s*\/\s*/, "")}</span>

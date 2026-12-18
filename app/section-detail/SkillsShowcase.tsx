@@ -7,6 +7,7 @@ import { getSkillGroups, type SkillGroupName } from "../data/skillGroups";
 import HandwritingText from "../components/TypoGraphyHand";
 import NarratedText from "../components/NarratedText";
 import { BrandIcon } from "../components/icons/brand-icon";
+import { useLocale } from "../i18n/LocaleProvider";
 
 const GROUP_THEME: Record<SkillGroupName, { accent: string }> = {
   "Frontend Development": {
@@ -20,7 +21,14 @@ const GROUP_THEME: Record<SkillGroupName, { accent: string }> = {
   },
 };
 
-const LEVEL_PIPS: Record<string, number> = { Expert: 3, Intermediate: 2 };
+const LEVEL_PIPS: Record<string, number> = {
+  Expert: 3,
+  Experte: 3,
+  "خبير": 3,
+  Intermediate: 2,
+  Fortgeschritten: 2,
+  "متوسط": 2,
+};
 
 function LevelMeter({ level, accent }: { level: string; accent: string }) {
   const filled = LEVEL_PIPS[level] ?? 0;
@@ -51,16 +59,23 @@ export function SkillsShowcase({
   card: FlightCard;
   itemVariants: Variants;
 }) {
+  const { messages } = useLocale();
   const groups = getSkillGroups(card.details);
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   const [active, setActive] = useState<SkillGroupName | "all">("all");
   const shown = active === "all" ? groups : groups.filter((g) => g.name === active);
+  const groupLabel = (name: SkillGroupName) =>
+    name === "Frontend Development"
+      ? messages.skills.frontend
+      : name === "UI/UX Design"
+        ? messages.skills.design
+        : messages.skills.backend;
 
   const filters: { key: SkillGroupName | "all"; label: string; count: number; accent: string }[] = [
-    { key: "all", label: "Everything", count: total, accent: "var(--flight-ink)" },
+    { key: "all", label: messages.skills.everything, count: total, accent: "var(--flight-ink)" },
     ...groups.map((g) => ({
       key: g.name as SkillGroupName | "all",
-      label: g.name.replace(" Development", "").replace(" & Tooling", ""),
+      label: groupLabel(g.name),
       count: g.items.length,
       accent: GROUP_THEME[g.name].accent,
     })),
@@ -83,7 +98,7 @@ export function SkillsShowcase({
       <motion.div
         variants={itemVariants}
         role="group"
-        aria-label="Filter skills by discipline"
+        aria-label={messages.skills.filter}
         className="mt-10 flex flex-wrap gap-2"
       >
         {filters.map((f) => {
@@ -137,7 +152,7 @@ export function SkillsShowcase({
                   className="text-xs font-semibold uppercase tracking-[0.32em]"
                   style={{ color: theme.accent }}
                 >
-                  {group.name}
+                  {groupLabel(group.name)}
                 </h2>
                 <span className="detail-muted text-[10px] font-semibold tabular-nums">
                   {group.items.length}

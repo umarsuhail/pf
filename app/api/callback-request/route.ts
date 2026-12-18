@@ -7,14 +7,15 @@ type CallbackRequestBody = {
   email?: string;
   preferredTime?: string;
   message?: string;
+  topic?: string;
 };
 
 export async function POST(req: Request) {
   const body = (await req.json().catch(() => null)) as CallbackRequestBody | null;
 
-  if (!body?.name?.trim() || !body?.phone?.trim()) {
+  if (!body?.name?.trim() || !(body.phone?.trim() || body.email?.trim())) {
     return NextResponse.json(
-      { success: false, error: "Name and phone are required." },
+      { success: false, error: "Name and a phone number or email are required." },
       { status: 400 },
     );
   }
@@ -27,10 +28,11 @@ export async function POST(req: Request) {
 
     await collection.insertOne({
       name: body.name.trim(),
-      phone: body.phone.trim(),
+      phone: body.phone?.trim() || null,
       email: body.email?.trim() || null,
       preferredTime: body.preferredTime?.trim() || null,
       message: body.message?.trim() || null,
+      topic: body.topic?.trim() || null,
       createdAt: new Date(),
     });
 

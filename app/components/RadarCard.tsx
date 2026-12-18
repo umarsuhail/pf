@@ -19,6 +19,7 @@ import {
   cameraTravelFor,
 } from "../lib/camera";
 import RadarScope, { useToolPresence } from "./RadarScope";
+import { useLocale } from "../i18n/LocaleProvider";
 
 
 const SKILLS_INDEX = cards.findIndex((card) => card.id === "skills");
@@ -36,7 +37,16 @@ function RadarCopy({
   compact: boolean;
   stacked: boolean;
 }) {
+  const { messages } = useLocale();
   const { technology } = TECHNOLOGY_FOCUS_STOPS[index];
+  const groupLabel =
+    technology.group === "Frontend Development"
+      ? messages.skills.frontend
+      : technology.group === "UI/UX Design"
+        ? messages.skills.design
+        : messages.skills.backend;
+  const levelLabel =
+    technology.level === "Expert" ? messages.skills.expert : messages.skills.intermediate;
   const opacity = useToolPresence(progress, index);
   const y = useTransform(opacity, [0, 1], [8, 0]);
   return (
@@ -49,7 +59,7 @@ function RadarCopy({
           compact ? "px-2.5 py-1 text-[9px] tracking-[0.2em]" : "px-4 py-2 text-xs tracking-[0.28em]"
         }`}
       >
-        {technology.group}
+        {groupLabel}
       </span>
       <h3
         className={`flight-card-title font-semibold leading-tight ${
@@ -62,7 +72,7 @@ function RadarCopy({
             compact ? "text-[9px] tracking-[0.18em]" : "text-xs tracking-[0.2em] sm:text-sm"
           }`}
         >
-          {technology.level}
+          {levelLabel}
         </span>
       </h3>
       <p
@@ -96,6 +106,7 @@ export default function RadarCard({
   compact: boolean;
   stacked: boolean;
 }) {
+  const { messages } = useLocale();
   const travel = cameraTravelFor(compact);
 
   const revealStart = Math.max(
@@ -167,7 +178,7 @@ export default function RadarCard({
 
   return (
     <motion.section
-      aria-label="Toolkit"
+      aria-label={messages.flight.toolkit}
       inert={parked}
       style={{
         translateZ,

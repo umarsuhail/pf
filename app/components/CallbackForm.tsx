@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useLocale } from "../i18n/LocaleProvider";
 
 const initialForm = {
   name: "",
@@ -12,7 +13,19 @@ const initialForm = {
 
 type Status = { state: "idle" | "submitting" | "success" | "error"; message?: string };
 
-export default function CallbackForm() {
+// `enquiry` turns the callback form into a project enquiry: the request is
+// tagged with its topic, and an email address is enough to be answered.
+export type EnquiryCopy = {
+  topic: string;
+  phone: string;
+  email: string;
+  message: string;
+  required: string;
+  submit: string;
+};
+
+export default function CallbackForm({ enquiry }: { enquiry?: EnquiryCopy }) {
+  const { messages } = useLocale();
   const [form, setForm] = useState(initialForm);
   const [status, setStatus] = useState<Status>({ state: "idle" });
 
@@ -22,28 +35,29 @@ export default function CallbackForm() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!form.name.trim() || !form.phone.trim()) {
-      setStatus({ state: "error", message: "Please enter your name and phone number." });
+    const reachable = form.phone.trim() || (enquiry && form.email.trim());
+    if (!form.name.trim() || !reachable) {
+      setStatus({ state: "error", message: enquiry?.required ?? messages.contact.required });
       return;
     }
 
-    setStatus({ state: "submitting", message: "Sending request..." });
+    setStatus({ state: "submitting", message: messages.contact.sending });
 
     try {
       const response = await fetch("/api/callback-request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, topic: enquiry?.topic }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Submission failed.");
 
-      setStatus({ state: "success", message: "Request submitted — Umar will reach out soon." });
+      setStatus({ state: "success", message: messages.contact.success });
       setForm(initialForm);
     } catch (error) {
       setStatus({
         state: "error",
-        message: error instanceof Error ? error.message : "Unable to submit request.",
+        message: error instanceof Error ? error.message : messages.contact.failed,
       });
     }
   };
@@ -52,55 +66,60 @@ export default function CallbackForm() {
     "detail-input w-full rounded-xl border px-4 py-3 text-sm outline-none transition-colors";
 
   return (
-    <section aria-labelledby="callback-heading" className="mt-16">
-      <div className="flex items-center gap-4">
-        <h2
-          id="callback-heading"
-          className="detail-muted text-xs font-semibold uppercase tracking-[0.32em]"
-        >
-          Request a Callback
-        </h2>
-        <div className="detail-rule h-px flex-1" />
-      </div>
+    <section
+      aria-labelledby={enquiry ? undefined : "callback-heading"}
+      className={enquiry ? undefined : "mt-16"}
+    >
+      {!enquiry && (
+        <div className="flex items-center gap-4">
+          <h2
+            id="callback-heading"
+            className="detail-muted text-xs font-semibold uppercase tracking-[0.32em]"
+          >
+            {messages.contact.callback}
+          </h2>
+          <div className="detail-rule h-px flex-1" />
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="mt-8 grid gap-4 sm:grid-cols-2">
         <input
           type="text"
           required
-          placeholder="Your name"
-          aria-label="Your name"
+          placeholder={messages.contact.name}
+          aria-label={messages.contact.name}
           value={form.name}
           onChange={(e) => updateField("name", e.target.value)}
           className={inputClass}
         />
         <input
           type="tel"
-          required
-          placeholder="Phone number"
-          aria-label="Phone number"
+          required={!enquiry}
+          placeholder={enquiry?.phone ?? messages.contact.phone}
+          aria-label={enquiry?.phone ?? messages.contact.phone}
           value={form.phone}
           onChange={(e) => updateField("phone", e.target.value)}
           className={inputClass}
         />
         <input
           type="email"
-          placeholder="Email (optional)"
-          aria-label="Email"
+          placeholder={enquiry?.email ?? messages.contact.email}
+          aria-label={messages.common.email}
           value={form.email}
           onChange={(e) => updateField("email", e.target.value)}
           className={inputClass}
         />
         <input
           type="text"
-          placeholder="Preferred time (optional)"
-          aria-label="Preferred time to call"
+          placeholder={messages.contact.time}
+          aria-label={messages.contact.time}
           value={form.preferredTime}
           onChange={(e) => updateField("preferredTime", e.target.value)}
           className={inputClass}
         />
         <textarea
-          placeholder="What would you like to discuss? (optional)"
-          aria-label="Message"
+          placeholder={enquiry?.message ?? messages.contact.message}
+          aria-label={enquiry?.message ?? messages.contact.message}
           value={form.message}
           onChange={(e) => updateField("message", e.target.value)}
           rows={3}
@@ -113,7 +132,7 @@ export default function CallbackForm() {
             disabled={status.state === "submitting"}
             className="detail-action-primary rounded-full px-6 py-3 text-sm font-semibold hover:-translate-y-1 disabled:pointer-events-none disabled:opacity-60"
           >
-            {status.state === "submitting" ? "Sending..." : "Request Callback"}
+            {status.state === "submitting" ? messages.contact.sending : enquiry?.submit ?? messages.contact.callback}
           </button>
           {status.message && (
             <p

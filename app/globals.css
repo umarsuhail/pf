@@ -28,6 +28,40 @@ body {
   transition: color 220ms ease;
 }
 
+html[dir="rtl"] {
+  --mission-display: Tahoma, "Segoe UI", Arial, sans-serif;
+  --mission-stencil: var(--mission-display);
+  --mission-body: Tahoma, "Segoe UI", Arial, sans-serif;
+}
+
+html[dir="rtl"] body,
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] h4,
+html[dir="rtl"] h5,
+html[dir="rtl"] h6 {
+  font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+}
+
+html[dir="rtl"] [class*="tracking-"] {
+  letter-spacing: normal;
+}
+
+html[dir="rtl"] .text-left {
+  text-align: right;
+}
+
+html[dir="rtl"] .text-right {
+  text-align: left;
+}
+
+html[dir="rtl"] input[type="email"],
+html[dir="rtl"] input[type="tel"] {
+  direction: ltr;
+  text-align: right;
+}
+
 body::before {
   content: "";
   position: fixed;
@@ -1155,7 +1189,26 @@ html {
   animation-delay: -0.8s;
 }
 
-.motif-dormant :is(.motif-breathe, .motif-drift, .motif-float-slow, .motif-float-med, .motif-float-fast) {
+@keyframes motifSpin {
+
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A body turning, not a drift: linear, so there is no ease to give away
+   where the loop starts, and on its own element because the float above it
+   is animating `transform` too. The duration is set per scene. */
+.motif-spin {
+  animation: motifSpin 96s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+.motif-dormant :is(.motif-breathe, .motif-drift, .motif-float-slow, .motif-float-med, .motif-float-fast, .motif-spin) {
   animation-play-state: paused;
 }
 
@@ -1237,7 +1290,8 @@ html {
   .motif-drift,
   .motif-float-slow,
   .motif-float-med,
-  .motif-float-fast {
+  .motif-float-fast,
+  .motif-spin {
     animation: none;
   }
 

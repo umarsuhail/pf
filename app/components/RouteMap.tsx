@@ -5,15 +5,15 @@ import { MAIN_FLIGHT_STOPS } from "../data/flightStops";
 import { scrollFromProgress } from "../data/flightTimeline";
 import { flightScrollTo } from "../lib/smooth-scroll";
 import DialPlayButton from "./DialPlayButton";
-import NavigatorShell, { useNavigatorScale } from "./NavigatorShell";
+import NavigatorShell from "./NavigatorShell";
+import { useLocale } from "../i18n/LocaleProvider";
 
-// The third instrument: the route as a drum you roll.
+// The second instrument: the route as a drum you roll.
 //
-// The bezel gives you a position and the lemniscate gives you the whole
-// path; this gives you the running order, the five panels stacked on a
-// cylinder that turns under the thumb like a combination lock. It is the
-// only one of the three that names where you are going rather than drawing
-// it, which is why it earns its place beside them.
+// The bezel gives you a position; this gives you the running order, the
+// five panels stacked on a cylinder that turns under the thumb like a
+// combination lock. It names where you are going rather than drawing it,
+// which is why it earns its place beside the bezel.
 //
 // It existed for a long time without ever being on screen — mounted only in
 // a chrome component nothing imported — and its drag wrote scroll positions
@@ -68,11 +68,7 @@ function scrollToProgress(p: number) {
 }
 
 export default function RouteMap() {
-  // A pixel of drag is worth fewer rows when the drum is shrunk, because the
-  // drum on screen is smaller than the drum it is drawn as. Angles and
-  // ratios elsewhere are scale-free; travel measured in pixels is not.
-  const scale = useNavigatorScale();
-
+  const { messages } = useLocale();
   const [isVisible, setIsVisible] = useState(true);
   const [dragging, setDragging] = useState(false);
   const draggingRef = useRef(false);
@@ -165,7 +161,7 @@ export default function RouteMap() {
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return;
-    const deltaY = (e.clientY - dragStartY.current) / scale;
+    const deltaY = e.clientY - dragStartY.current;
     const nextIndex = clamp(
       dragStartIndex.current - deltaY / ROW_HEIGHT,
       0,
@@ -195,9 +191,9 @@ export default function RouteMap() {
   };
 
   return (
-    <NavigatorShell label="route drum" grow={false}>
+    <NavigatorShell>
     <nav
-      aria-label="Journey route map"
+      aria-label={messages.navigation.journeyMap}
       aria-hidden={!isVisible}
       className={`transition-opacity duration-300 ${
         isVisible ? "opacity-100" : "pointer-events-none opacity-0"
@@ -209,7 +205,7 @@ export default function RouteMap() {
         aria-valuemin={0}
         aria-valuemax={stops.length - 1}
         aria-valuenow={centeredIndex}
-        aria-valuetext={stops[centeredIndex]?.label}
+        aria-valuetext={messages.sections[stops[centeredIndex]?.id] ?? stops[centeredIndex]?.label}
         aria-orientation="vertical"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -272,7 +268,7 @@ export default function RouteMap() {
                   }`}
                   style={{ transform: `scale(${0.82 + facing * 0.18})` }}
                 >
-                  {stop.label}
+                  {messages.sections[stop.id] ?? stop.label}
                 </span>
                 <span
                   className={`h-1.5 w-1.5 shrink-0 rounded-full transition-all ${

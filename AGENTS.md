@@ -31,7 +31,7 @@ question, answered in `app/data/flightTimeline.ts` — see "Two clocks" below.
 | # | id | progress | scene | portal motif | accent | hue | space region |
 |---|----|----------|-------|--------------|--------|-----|--------------|
 | 01 | `home` | 0.00 | the mark, then the astronaut | earth | `#7dd3fc` sky | 199° | `departure` |
-| 02 | `skills` | 0.17 | `rocket` — under power, alone | nodes | `#2dd4bf` teal | 172° | `teal` |
+| 02 | `skills` | 0.17 | `earth2` turning over `space` — home falling away | nodes | `#2dd4bf` teal | 172° | `teal` |
 | 03 | `projects` | 0.68 | `ship` over `earth` — another crew passes | worlds | `#60a5fa` blue | 217° | `azure` |
 | 04 | `experience` | 0.80 | `crew` — the two of them, flag between | timeline | `#5b8db1` steel | 205° | `steel` |
 | 05 | `contact` | 0.92 | `landing` — down, flag planted, waving | calm | `#7dd3fc` sky | 199° | `void` |
@@ -259,6 +259,17 @@ one click opens HoloChat — which still owns the panel and its state; the
 button only dispatches `toggle-holochat` and reads `holochat-state` back. The
 panel number is still spoken in the dial's `aria-valuetext`; on screen it is
 the card above the dial that names where you are.
+
+## The pages off the flight
+
+`/dashboards` (what a client can hire Umar for, with an enquiry form) and
+`/about` are ordinary pages, not panels: no number, stop, region or
+atmosphere, and the dial and autopilot do not know about them. They are
+reached from the Home and Projects panels (`OFF_FLIGHT_LINKS`), the cockpit
+tray (`offFlightPages`) and search. Their copy is in `app/i18n/pages.ts`, in
+all three languages; every claim in it traces to `profile.ts`, `sections.ts`
+or `resume.tex`, and must keep doing so. VEGA reads the English copy. A new
+page like these also goes in `app/sitemap.ts`.
 
 ## Rules for adding to it
 

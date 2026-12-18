@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from "react";
 import type { FlightCard } from "../data/sections";
+import { useLocale } from "../i18n/LocaleProvider";
 
 type Job = NonNullable<FlightCard["timeline"]>[number];
 
@@ -15,11 +16,6 @@ type Job = NonNullable<FlightCard["timeline"]>[number];
 //
 // Laid out in months rather than pixels so the scale survives a new job being
 // added at either end without anything being re-tuned.
-
-const MONTH_LABELS = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-];
 
 /** YYYY-MM to an absolute month index, so arithmetic is just subtraction. */
 function toMonths(value: string) {
@@ -53,6 +49,7 @@ function latestKnownMonth(jobs: Job[]) {
 }
 
 export function CareerTimeline({ jobs }: { jobs: Job[] }) {
+  const { messages, locale } = useLocale();
   const [openId, setOpenId] = useState<string | null>(jobs[0]?.company ?? null);
 
   // Read through an external store rather than during render. `new Date()`
@@ -156,7 +153,7 @@ export function CareerTimeline({ jobs }: { jobs: Job[] }) {
                     {job.period} · {job.location}
                   </p>
                   <span className="detail-muted ml-auto text-[10px] uppercase tracking-widest opacity-70 transition-opacity group-hover:opacity-100">
-                    {isOpen ? "Hide" : "Details"}
+                    {isOpen ? messages.common.hide : messages.common.details}
                   </span>
                 </div>
               </button>
@@ -189,7 +186,7 @@ export function CareerTimeline({ jobs }: { jobs: Job[] }) {
                   {job.projects?.length ? (
                     <div className="mt-4">
                       <p className="detail-muted text-[10px] font-semibold uppercase tracking-[0.28em]">
-                        Worked on
+                        {messages.experience.workedOn}
                       </p>
                       <ul className="mt-2 space-y-1">
                         {job.projects.map((project) => (
@@ -219,7 +216,11 @@ export function CareerTimeline({ jobs }: { jobs: Job[] }) {
                   ) : null}
 
                   <p className="detail-muted mt-4 text-[10px] uppercase tracking-widest opacity-60">
-                    Started {MONTH_LABELS[started.month]} {started.year}
+                    {messages.experience.started}{" "}
+                    {new Intl.DateTimeFormat(locale, { month: "short" }).format(
+                      new Date(Date.UTC(2020, started.month, 1)),
+                    )}{" "}
+                    {started.year}
                   </p>
                 </div>
               )}

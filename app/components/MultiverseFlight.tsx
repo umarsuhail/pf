@@ -67,14 +67,7 @@ import {
   sectionProgressMap,
   type FlightCard,
 } from "../data/sections";
-
-const HOME_HEADLINE_PHRASES = [
-  "reliable apps",
-  "modern products",
-  "fast interfaces",
-  "scalable systems",
-  "clear experiences",
-] as const;
+import { useLocale } from "../i18n/LocaleProvider";
 
 const HOME_HEADLINE_HOLD_MS = 2800;
 
@@ -273,6 +266,8 @@ function RotatingHomeHeadline({
   live: boolean;
   originVisit: number;
 }) {
+  const { messages } = useLocale();
+  const phrases = messages.flight.phrases;
   const [phraseIndex, setPhraseIndex] = useState(0);
   const [prevOriginVisit, setPrevOriginVisit] = useState(originVisit);
   if (originVisit !== prevOriginVisit) {
@@ -286,20 +281,20 @@ function RotatingHomeHeadline({
     if (mediaQuery.matches) return;
 
     const interval = window.setInterval(() => {
-      setPhraseIndex((current) => (current + 1) % HOME_HEADLINE_PHRASES.length);
+      setPhraseIndex((current) => (current + 1) % phrases.length);
     }, HOME_HEADLINE_HOLD_MS);
 
     return () => window.clearInterval(interval);
-  }, [live]);
+  }, [live, phrases.length]);
 
-  const phrase = HOME_HEADLINE_PHRASES[phraseIndex];
+  const phrase = phrases[phraseIndex];
 
   return (
     <span className="block">
-      <span className="block">I build</span>
+      <span className="block">{messages.flight.iBuild}</span>
       <span className="mt-1.5 flex min-h-[1.2em] items-start gap-2 sm:mt-2">
         <span aria-hidden="true" className="mt-[0.42em] flex shrink-0 gap-1">
-          {HOME_HEADLINE_PHRASES.map((item, index) => (
+          {phrases.map((item, index) => (
             <motion.span
               key={item}
               initial={false}
@@ -331,6 +326,12 @@ function RotatingHomeHeadline({
   );
 }
 
+// The two pages off the flight, each reached from the panel it belongs to.
+const OFF_FLIGHT_LINKS: Record<string, { path: string; label: "aboutMe" | "needDashboard" }> = {
+  home: { path: "/about", label: "aboutMe" },
+  projects: { path: "/dashboards", label: "needDashboard" },
+};
+
 function BillboardCard({
   card,
   index,
@@ -354,7 +355,12 @@ function BillboardCard({
   revealEnd: number;
   originVisit: number;
 }) {
-
+  const {
+    cards: localizedCards,
+    contactMethods,
+    messages,
+    href: localizedHref,
+  } = useLocale();
   const pdfDownloadRef = useRef<DownloadIconHandle>(null);
   const texDownloadRef = useRef<DownloadIconHandle>(null);
   const [autoExpandHome, setAutoExpandHome] = useState(false);
@@ -439,8 +445,11 @@ function BillboardCard({
   const badgeClass = "flight-card-badge";
   const buttonClass = "flight-card-action";
   const cardGradient = cardGradients[index % cardGradients.length];
-  const targetCard = cards[index + 1] ?? cards[0];
-  const actionLabel = index === cards.length - 1 ? "Restart" : "Next";
+  const targetCard = localizedCards[index + 1] ?? localizedCards[0];
+  const actionLabel =
+    index === localizedCards.length - 1
+      ? messages.common.restart
+      : messages.common.next;
 
   const isEntry = index === 0;
   const depth = isMobile ? CARD_DEPTH.mobile : CARD_DEPTH.desktop;
@@ -583,6 +592,7 @@ function BillboardCard({
     hasAutoExpandedHomeRef.current = false;
   }, [originVisit]);
 
+  const offFlightLink = OFF_FLIGHT_LINKS[card.id];
   const layerWillChange = isResizing ? "auto" : "transform";
 
   return (
@@ -607,7 +617,9 @@ function BillboardCard({
           : isMobile
             ? "min(66vw, 500px)"
             : card.width,
-        translateX: isMobile ? card.x * mobileOffsetScale : card.x,
+        translateX: card.id === "contact"
+          ? isMobile ? 0 : card.x + 60
+          : isMobile ? card.x * mobileOffsetScale : card.x,
       }}
       transition={PHYSICS.expansion}
       className={`group/card absolute flex rounded-3xl border sm:rounded-4xl ${
@@ -671,7 +683,9 @@ function BillboardCard({
                     : "mt-2.5 text-lg"
                   : card.id === "home"
                     ? "mt-5 text-4xl sm:mt-6 sm:text-5xl xl:text-6xl"
-                    : "mt-5 text-2xl sm:mt-6 sm:text-3xl lg:text-5xl"
+                    : card.id === "contact"
+                      ? "mt-5 text-2xl sm:mt-6 sm:text-3xl"
+                      : "mt-5 text-2xl sm:mt-6 sm:text-3xl lg:text-5xl"
             } ${titleClass}`}
           >
             {card.id === "home" ? (
@@ -682,11 +696,31 @@ function BillboardCard({
           </h2>
           {card.id === "home" && (
             <div className="flight-card-meta mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] font-semibold uppercase tracking-[0.2em] sm:mt-4 sm:text-xs">
-              <span>Frontend systems</span>
+              <span>{messages.flight.meta[0]}</span>
               <span aria-hidden="true" className="flight-card-meta-dot h-1 w-1 rounded-full" />
-              <span>Product craft</span>
+              <span>{messages.flight.meta[1]}</span>
               <span aria-hidden="true" className="flight-card-meta-dot h-1 w-1 rounded-full" />
-              <span>Performance</span>
+              <span>{messages.flight.meta[2]}</span>
+            </div>
+          )}
+          {card.id === "contact" && (
+            <div className={`flex flex-wrap gap-2 ${isMobile ? "mt-3" : "mt-5"}`}>
+              {contactMethods.filter((method) => "featured" in method).map(({ label, value, href }) => (
+                <a
+                  key={href}
+                  href={href}
+                  aria-label={`${label}: ${value}`}
+                  className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 ${buttonClass}`}
+                >
+                  {href.startsWith("tel:") ? messages.common.call : label}
+                </a>
+              ))}
+              <Link
+                href={localizedHref("/contact")}
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 ${buttonClass}`}
+              >
+                {card.cta}
+              </Link>
             </div>
           )}
           {card.id === "home" || isMobile ? (
@@ -716,7 +750,9 @@ function BillboardCard({
                   ? "mt-2.5 line-clamp-4 text-xs leading-[1.55]"
                   : isMobile
                     ? "mt-2 line-clamp-4 text-[11px] leading-[1.45]"
-                    : "mt-4 max-w-[38ch] text-sm leading-6 sm:mt-5 sm:text-base sm:leading-7 lg:text-xl"
+                    : card.id === "contact"
+                      ? "mt-4 max-w-[38ch] text-sm leading-6 sm:text-base"
+                      : "mt-4 max-w-[38ch] text-sm leading-6 sm:mt-5 sm:text-base sm:leading-7 lg:text-xl"
               } ${bodyClass}`}
             >
               <NarratedText id={card.id} text={card.description} />
@@ -749,18 +785,30 @@ function BillboardCard({
                 TeX
               </a>
             </div>
-          ) : (
-            <Link
-              href={`/${card.id}`}
-              className={`inline-block rounded-full border font-semibold transition duration-300 ${
-                isMobile
-                  ? "mt-2 min-h-11 px-5 py-3 text-xs"
-                  : "mt-6 px-6 py-3 text-sm hover:-translate-y-1 sm:mt-8"
-              } ${buttonClass}`}
-            >
-              {card.cta}
-            </Link>
-          )}
+          ) : card.id !== "contact" ? (
+            <div className={`flex flex-wrap items-center gap-x-5 gap-y-1 ${isMobile ? "mt-2" : "mt-6 sm:mt-8"}`}>
+              <Link
+                href={localizedHref(`/${card.id}`)}
+                className={`inline-block rounded-full border font-semibold transition duration-300 ${
+                  isMobile
+                    ? "min-h-11 px-5 py-3 text-xs"
+                    : "px-6 py-3 text-sm hover:-translate-y-1"
+                } ${buttonClass}`}
+              >
+                {card.cta}
+              </Link>
+              {offFlightLink && (
+                <Link
+                  href={localizedHref(offFlightLink.path)}
+                  className={`flight-card-accent inline-flex min-h-11 items-center font-semibold underline underline-offset-4 ${
+                    isMobile ? "text-xs" : "text-sm"
+                  }`}
+                >
+                  {messages.flight[offFlightLink.label]}
+                </Link>
+              )}
+            </div>
+          ) : null}
         </motion.div>
 
         <motion.div
@@ -779,7 +827,7 @@ function BillboardCard({
           }}
           className={`relative block shrink-0 transform-flat overflow-hidden rounded-2xl lg:rounded-3xl ${
             isStacked
-              ? "h-[clamp(10rem,26vh,15rem)]"
+              ? card.id === "contact" ? "h-[clamp(6rem,18vh,9rem)]" : "h-[clamp(10rem,26vh,15rem)]"
               : "min-h-[min(16.25rem,42vh)]"
           }`}
         >
@@ -790,7 +838,7 @@ function BillboardCard({
             align={card.align}
             targetId={targetCard.id}
             actionLabel={actionLabel}
-            ariaLabel={`Fly to ${targetCard.eyebrow.replace(/^\d+\s*\/\s*/, "")}`}
+            ariaLabel={`${messages.flight.flyTo} ${targetCard.eyebrow.replace(/^\d+\s*\/\s*/, "")}`}
             isExpanded={card.id === "home" && isHomeExpanded}
             letterbox={isStacked}
           />
@@ -801,6 +849,7 @@ function BillboardCard({
 }
 
 export default function MultiverseFlight() {
+  const { cards: localizedCards, messages } = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
   const [endMarkBox, setEndMarkBox] = useState(0);
@@ -1756,10 +1805,10 @@ export default function MultiverseFlight() {
             style={{ opacity: hintOpacity }}
           >
             <span className="text-[10px] font-semibold uppercase tracking-[0.44em] text-sky-100/85 sm:text-[11px]">
-              Thank you for flying
+              {messages.flight.thanks}
             </span>
             <span className="text-[10px] font-medium normal-case tracking-[0.08em] text-sky-100/45">
-              Keep scrolling to come back around
+              {messages.flight.keepScrolling}
             </span>
           </motion.div>
         </motion.div>
@@ -1817,9 +1866,9 @@ export default function MultiverseFlight() {
             >
             </motion.span>
             <p className="text-[clamp(0.9rem,4.6vw,1.35rem)] font-semibold uppercase leading-[1.35] tracking-[0.1em] text-sky-50 drop-shadow-[0_4px_20px_rgba(2,8,23,0.65)] sm:text-2xl sm:tracking-[0.18em] lg:text-[2rem]">
-              YOUR IMAGINATION, YOUR IDEAS AND VISION.
+              {messages.flight.closing}
               <br />
-               CREATED BY
+              {messages.flight.createdBy}
             </p>
           </motion.div>
 
@@ -1867,7 +1916,7 @@ export default function MultiverseFlight() {
           style={{ translateZ: zCamera, transformStyle: "preserve-3d" }}
           className="absolute inset-0 flex items-center justify-center"
         >
-          {cards.map((card, index) => (
+          {localizedCards.map((card, index) => (
             <BillboardCard
               key={card.id}
               card={card}

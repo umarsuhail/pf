@@ -1,5 +1,6 @@
 import { aboutMe, contact, experiences, projects, skills } from '../data/profile';
 import { cards } from '../data/sections';
+import { aboutCopy, dashboardsCopy } from '../i18n/pages';
 import resume from '../data/resume-index.json';
 
 export type Passage = { id: string; title: string; url: string; text: string };
@@ -9,11 +10,23 @@ const documents: Passage[] = [
   { id: 'skills', title: 'Technical skills', url: '/skills', text: skills.map(s => `${s.name}: ${s.level}`).join('. ') },
   { id: 'contact', title: 'Contact', url: '/contact', text: Object.entries(contact).map(([key, value]) => `${key}: ${value}`).join('. ') },
   ...experiences.map((role, i) => ({ id: `role-${i}`, title: `${role.company} experience`, url: '/experience', text: `${role.title} at ${role.company}, ${role.period}, ${role.location}. ${role.description} ${role.achievements.join('. ')} Technologies: ${role.technologies.join(', ')}.` })),
-  ...projects.map((project, i) => ({ id: `project-${i}`, title: project.name, url: '/projects', text: `${project.name}: ${project.about} Stack: ${project.stacks.join(', ')}.` })),
+  ...projects.map((project, i) => ({ id: `project-${i}`, title: project.name, url: '/projects', text: `${project.name}: ${project.about} ${project.stacks.length ? `Stack: ${project.stacks.join(', ')}.` : ''}` })),
   ...cards.flatMap(card => [
     { id: `section-${card.id}`, title: card.title, url: `/${card.id}`, text: `${card.description} ${card.details.join('. ')}` },
-    ...(card.projects ?? []).map((project, i) => ({ id: `card-project-${i}`, title: project.title, url: '/projects', text: `${project.title}: ${project.description} Stack: ${project.stack.join(', ')}` })),
+    ...(card.projects ?? []).map((project, i) => ({ id: `card-project-${i}`, title: project.title, url: '/projects', text: `${project.title}: ${project.description} ${project.stack.length ? `Stack: ${project.stack.join(', ')}` : ''}` })),
   ]),
+  { id: 'dashboards', title: 'Dashboards with a backend', url: '/dashboards', text: [
+    dashboardsCopy.en.lead,
+    ...dashboardsCopy.en.layers.map(layer => `${layer.title}: ${layer.body} Tools: ${layer.tools.join(', ')}.`),
+    ...dashboardsCopy.en.work.map(item => `${item.title}: ${item.body}`),
+    ...dashboardsCopy.en.faq.map(item => `${item.question} ${item.answer}`),
+  ].join(' ') },
+  { id: 'about', title: "Umar's story", url: '/about', text: [
+    aboutCopy.en.lead,
+    ...aboutCopy.en.story.map(item => `${item.period}, ${item.title}: ${item.body}`),
+    ...aboutCopy.en.skills.map(item => `${item.title}: ${item.body}`),
+    `${aboutCopy.en.personalTitle}: ${aboutCopy.en.personal}`,
+  ].join(' ') },
   ...resume,
 ];
 
@@ -27,6 +40,7 @@ const aliases: [RegExp, string][] = [
   [/\b(worked|career|employment|employers|experience)\b/i, 'experience developer engineer'],
   [/\b(built|projects?|portfolio)\b/i, 'projects dashboard platform'],
   [/\b(stack|skills?|technologies|tools)\b/i, 'skills frontend react typescript'],
+  [/\b(dashboards?|backend|back-end|admin panel|full.?stack)\b/i, 'dashboard backend api database'],
   [/\b(reach|contact|email|phone|hire)\b/i, 'contact email phone'],
   [/\b(efr|emirates)\b/i, 'emirates face recognition'],
   [/\b(certificates?|certifications?|certified)\b/i, 'certifications certified'],

@@ -10,6 +10,7 @@ import {
   type StarfieldSeedDetail,
   type StarSeed,
 } from "../lib/starfield";
+import { useLocale } from "../i18n/LocaleProvider";
 
 const SHATTER_S = 1.7;
 const HANDOFF_FADE_MS = 220;
@@ -38,6 +39,7 @@ const STARS_FAR =
   "radial-gradient(0.8px 0.8px at 24% 56%, rgba(186,230,253,0.7), transparent 60%), radial-gradient(0.9px 0.9px at 78% 12%, rgba(224,242,254,0.75), transparent 60%), radial-gradient(0.7px 0.7px at 52% 88%, rgba(186,230,253,0.6), transparent 60%), radial-gradient(0.8px 0.8px at 6% 94%, rgba(224,242,254,0.65), transparent 60%)";
 
 export default function PageLoader() {
+  const { messages } = useLocale();
   const progress = useMotionValue(0);
   const shatter = useMotionValue(0);
   const [starSeeds] = useState<StarSeed[]>(() =>
@@ -168,7 +170,12 @@ export default function PageLoader() {
 
   if (hidden) return null;
 
-  const stageLabel = GATES[stage]?.label ?? "Cleared for departure";
+  const gateLabels = [
+    messages.loader.cabin,
+    messages.loader.instruments,
+    messages.loader.starChart,
+  ];
+  const stageLabel = gateLabels[stage] ?? messages.loader.cleared;
 
   return (
     <div
@@ -249,7 +256,7 @@ export default function PageLoader() {
       </motion.div>
 
       <span className="sr-only">
-        {ready ? "Loaded" : `Loading — ${stageLabel}`}
+        {ready ? messages.loader.loaded : `${messages.loader.loading} — ${stageLabel}`}
       </span>
 
       <p
@@ -257,7 +264,7 @@ export default function PageLoader() {
           ready ? "opacity-0" : "opacity-100"
         }`}
       >
-        Loading his world. thanks for visiting.
+        {messages.loader.line}
       </p>
     </div>
   );

@@ -20,6 +20,7 @@ Override models with `GEMINI_MODEL` and `GROQ_MODEL`.
 
 - `app/data/profile.ts`: profile, work history, projects, skills, contacts.
 - `app/data/sections.ts`: additional public portfolio content.
+- `app/i18n/pages.ts`: English copy of the dashboards and about pages.
 - `public/resume.tex`: editable resume source, indexed into
   `app/data/resume-index.json` by `npm run rag:index`.
 

@@ -100,7 +100,25 @@ type Scene = {
   // through, so it is brightest in the distance and gone by the time the
   // panel is at reading size — which also hands the copy a clean backdrop.
   glow?: boolean;
+  // Seconds for one full turn. The whole frame turns about its own middle,
+  // which is a free transform on the layer and nothing cleverer: a subject
+  // sitting off-centre in its file sweeps a circle as it rotates rather
+  // than turning on the spot. That arc is the effect, not a defect of it.
+  spin?: number;
+  // Scale at the three points of the card's life — far approach, reading
+  // slot, flown past. The camera closing on the subject, which is the one
+  // thing `travel` cannot say: a pan across the window is a thing going by,
+  // a pan that also grows is a thing you are arriving at. Scaled about the
+  // middle of the scene box, so for a subject hung below the window the
+  // growth carries it up into frame rather than down out of it.
+  zoom?: [number, number, number];
   streaks?: Streak[];
+  // A mark that stamps itself over the scene, on its own scroll-driven
+  // transform — exp3's "8+" over Experience. Drawn on the same canvas as
+  // the scene's backdrop, so `cover` at the scene's position lands it where
+  // the file puts it; `origin` is the mark's own centre in that canvas, so
+  // the scale and turn happen about the mark instead of about the window.
+  emblem?: { src: string; origin: string };
 };
 
 type Streak = {
@@ -112,6 +130,7 @@ type Streak = {
 };
 
 const IDLE_TRAVEL = { from: [0, 0], to: [0, 0], lean: 0 } as const;
+const IDLE_ZOOM: [number, number, number] = [1, 1, 1];
 
 // Softens a blended backdrop toward its edges. Held fully opaque well past
 // the middle so the subject keeps its density, then run out to nothing at
@@ -128,13 +147,36 @@ const SCENE_CORE_FEATHER =
 
 const scenes: Record<number, Scene> = {
   1: {
-    src: "/space/rocket.svg",
-    position: "35% center",
-    inset: "-inset-[6%]",
-    fit: "cover",
+    // Panel 02 is the leg under power, and what is out of the window on
+    // that leg is the world he has just left, still turning.
+    //
+    // earth2.png has one requirement the code cannot meet for it, so it is
+    // a requirement on the file: a transparent background. A white field
+    // over a starfield is a blazing white rectangle, and `tint` masks the
+    // section's accent on the subject's own silhouette, which an opaque
+    // square does not have. Where the planet sits inside that frame is
+    // Umar's composition — off-centre is fine, and `spin` will carry it
+    // round in the arc that implies.
+    src: "/space/earth2.png",
+    backdrop: "/space/space.avif",
+    // The sky photo is near-black, so `screen` drops its background out and
+    // leaves the stars over the card's own gradient — the same reason
+    // Contact blends its starfield. A planet is the subject here, not the
+    // place, so it does not want Projects' hard-horizon treatment.
+    backdropBlend: true,
+    // Hung off the bottom edge: the box runs from just under halfway down
+    // the window to well past its bottom, so the planet's centre sits below
+    // the frame and only its upper limb is in shot. Space above, world
+    // below — and it leaves the copy the top two thirds of the window.
+    position: "center",
+    inset: "-inset-x-[20%] top-[46%] -bottom-[58%]",
     float: "motif-float-slow",
-    tint: 0.14,
-    travel: { from: [0, 2], to: [0, -2], lean: 0 },
+    spin: 96,
+    // Closing on it the whole way through, fastest after the reading slot,
+    // which is where the card is being flown past.
+    zoom: [1, 1.16, 1.52],
+    tint: 0.16,
+    travel: { from: [-7, 5], to: [7, -3], lean: 0 },
   },
   2: {
     src: "/space/ship.png",
@@ -146,21 +188,27 @@ const scenes: Record<number, Scene> = {
     travel: { from: [-120, 4], to: [120, -4], lean: 0 },
   },
   3: {
-    src: "/space/panarama.jpg",
+    // Panel 04. exp1.png is the finished composition — sky, typeset copy
+    // and the astronaut lit in place — so it fills the window the way
+    // Projects' earth.jpg does, with the section overlay laid back over it.
+    // exp2.png is that same astronaut cut out of the file on the same
+    // 360x504 canvas: it enters from the bottom-left corner and docks
+    // exactly over its printed self at the reading slot, then drifts on up
+    // and out as the card is flown past. The register at the slot depends
+    // on three things together — `inset-0`, `cover` on both layers, and a
+    // travel whose midpoint is zero — and on there being no float class,
+    // which would double-expose the cutout against the copy baked into the
+    // backdrop. exp3.png is the "8+" mark on the same canvas; it rides the
+    // emblem transform instead of the scene one.
+    src: "/exp2.png",
+    backdrop: "/exp1.png",
     position: "center",
-    inset: "-inset-[4%]",
+    inset: "inset-0",
     fit: "cover",
-    float: "motif-float-slow",
-    tint: 0.32,
-    travel: { from: [-2, 1], to: [2, -1], lean: 0 },
-    streaks: [
-      { src: "/space/star3.svg", width: "70%", at: [0, 1.3], y: [-0.46, 0.29], behind: true },
-      { src: "/space/star3.svg", width: "50%", at: [0.9, 2], y: [-0.17, 0.58], behind: true },
-      { src: "/space/star1.svg", width: "55%", at: [0.2, 1.5], y: [-0.15, 0.6] },
-      { src: "/space/star2.svg", width: "30%", at: [0.5, 1.8], y: [0.05, 0.8] },
-      { src: "/space/star1.svg", width: "38%", at: [0.8, 2], y: [0.3, 1.05] },
-      { src: "/space/star2.svg", width: "22%", at: [1.1, 2], y: [-0.1, 0.65] },
-    ],
+    float: "",
+    tint: 0.14,
+    travel: { from: [-24, 28], to: [24, -28], lean: 0 },
+    emblem: { src: "/exp3.png", origin: "72% 80%" },
   },
   4: {
     src: "/space/cosmos.svg",
@@ -388,6 +436,11 @@ export function CardPortal({
     `${mid(scenePath.from[1], scenePath.to[1])}%`,
     `${scenePath.to[1]}%`,
   ]);
+  const sceneZoom = useTransform(
+    scrollYProgress,
+    sceneWindow,
+    scenes[index]?.zoom ?? IDLE_ZOOM,
+  );
   const sceneTilt = useTransform(scrollYProgress, sceneWindow, [
     scenePath.lean - 4,
     scenePath.lean,
@@ -419,6 +472,27 @@ export function CardPortal({
     sceneBloomWindow,
     [0.86, 1, 1.06],
   );
+
+  // The emblem stamps in over the second half of the approach — after the
+  // scene is already readable, so the mark lands on the composition rather
+  // than arriving with it — and keeps growing gently past the slot.
+  const emblemWindow = [
+    mid(sceneLife.start, sceneLife.slot),
+    sceneLife.slot,
+    sceneLife.end,
+  ];
+  const emblemOpacity = useTransform(scrollYProgress, emblemWindow, [0, 1, 1]);
+  const emblemScale = useTransform(
+    scrollYProgress,
+    emblemWindow,
+    [0.45, 1, 1.18],
+  );
+  const emblemRotate = useTransform(scrollYProgress, emblemWindow, [-14, 0, 8]);
+  const emblemY = useTransform(scrollYProgress, emblemWindow, [
+    "18%",
+    "0%",
+    "-7%",
+  ]);
   const progressDashOffset = useMotionValue(100);
 
   const visualScale = useMotionValue(1);
@@ -598,6 +672,25 @@ export function CardPortal({
       }, 140),
     );
   };
+
+  const sceneArt = scene ? (
+    <>
+      <Image
+        src={scene.src}
+        alt=""
+        fill
+        unoptimized
+        loading="eager"
+        sizes="(min-width: 1024px) 30vw, 60vw"
+        className={scene.fit === "cover" ? "object-cover" : "object-contain"}
+        style={{ objectPosition: scene.position }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0 mix-blend-screen"
+        style={sceneTintStyle(scene, atmosphere.accent)}
+      />
+    </>
+  ) : null;
 
   return (
     <div
@@ -783,6 +876,7 @@ export function CardPortal({
                         x: sceneX,
                         y: sceneY,
                         rotate: sceneTilt,
+                        ...(scene.zoom && { scale: sceneZoom }),
                         ...(scene.glow && { opacity: sceneBloom }),
                         willChange: scene.glow
                           ? "transform, opacity"
@@ -828,22 +922,20 @@ export function CardPortal({
                             }}
                           />
                         )}
-                        <Image
-                          src={scene.src}
-                          alt=""
-                          fill
-                          unoptimized
-                          loading="eager"
-                          sizes="(min-width: 1024px) 30vw, 60vw"
-                          className={
-                            scene.fit === "cover" ? "object-cover" : "object-contain"
-                          }
-                          style={{ objectPosition: scene.position }}
-                        />
-                        <div
-                          className="pointer-events-none absolute inset-0 mix-blend-screen"
-                          style={sceneTintStyle(scene, atmosphere.accent)}
-                        />
+                        {/* The tint turns with the artwork rather than
+                            beside it: it is masked on the subject's own
+                            silhouette, and a mask left behind by a spin
+                            bleeds the accent out past the subject. */}
+                        {scene.spin ? (
+                          <div
+                            className="absolute inset-0 motif-spin"
+                            style={{ animationDuration: `${scene.spin}s` }}
+                          >
+                            {sceneArt}
+                          </div>
+                        ) : (
+                          sceneArt
+                        )}
                       </div>
                     </motion.div>
                     {scene.streaks
@@ -857,6 +949,30 @@ export function CardPortal({
                           progress={scrollYProgress}
                         />
                       ))}
+                    {scene.emblem && (
+                      <motion.div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0"
+                        style={{
+                          opacity: emblemOpacity,
+                          scale: emblemScale,
+                          rotate: emblemRotate,
+                          y: emblemY,
+                          transformOrigin: scene.emblem.origin,
+                          willChange: "transform, opacity",
+                        }}
+                      >
+                        <Image
+                          src={scene.emblem.src}
+                          alt=""
+                          fill
+                          loading="eager"
+                          sizes="(min-width: 1024px) 30vw, 60vw"
+                          className="object-cover"
+                          style={{ objectPosition: scene.position }}
+                        />
+                      </motion.div>
+                    )}
                   </>
                 )}
               </motion.div>
