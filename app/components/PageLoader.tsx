@@ -2,6 +2,7 @@
 
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useState } from "react";
+import { preload } from "react-dom";
 import ParticleLogo from "./HeroLogo";
 import SignatureName from "./SignatureName";
 import {
@@ -11,6 +12,7 @@ import {
   type StarSeed,
 } from "../lib/starfield";
 import { useLocale } from "../i18n/LocaleProvider";
+import { LOADER_MARKER_ATTR, setLoaderPhase } from "../lib/loader-phase";
 
 const SHATTER_S = 1.7;
 const HANDOFF_FADE_MS = 220;
@@ -32,6 +34,15 @@ function markSizeFor() {
   return Math.round(Math.min(360, Math.max(190, short * 0.46)));
 }
 
+// 1100 particles is the density the mark was drawn at, at its largest
+// (360px). A phone's mark is about half that across and a quarter the area,
+// so it keeps its density on fewer particles — and the phone, which has the
+// least to spare, draws ~35% fewer each frame.
+const FULL_PARTICLES = 1100;
+function particleCountFor(markSize: number) {
+  return Math.round(FULL_PARTICLES * Math.min(1, Math.max(0.65, markSize / 360)));
+}
+
 const STARS_NEAR =
   "radial-gradient(1.2px 1.2px at 12% 18%, rgba(224,242,254,0.9), transparent 60%), radial-gradient(1px 1px at 68% 34%, rgba(186,230,253,0.8), transparent 60%), radial-gradient(1.4px 1.4px at 38% 72%, rgba(240,249,255,0.85), transparent 60%), radial-gradient(1px 1px at 86% 82%, rgba(186,230,253,0.7), transparent 60%)";
 
@@ -39,6 +50,13 @@ const STARS_FAR =
   "radial-gradient(0.8px 0.8px at 24% 56%, rgba(186,230,253,0.7), transparent 60%), radial-gradient(0.9px 0.9px at 78% 12%, rgba(224,242,254,0.75), transparent 60%), radial-gradient(0.7px 0.7px at 52% 88%, rgba(186,230,253,0.6), transparent 60%), radial-gradient(0.8px 0.8px at 6% 94%, rgba(224,242,254,0.65), transparent 60%)";
 
 export default function PageLoader() {
+  // Both are discovered late without a hint: the mark's source image only
+  // once HeroLogo's effect runs after hydration, the sky photo only after
+  // style recalc. The particles cannot start until us2.png has decoded, so
+  // it is the loader's real critical resource, not the JS.
+  preload("/images/us2.png", { as: "image", fetchPriority: "high" });
+  preload("/bg2.jpg", { as: "image", fetchPriority: "high" });
+
   const { messages } = useLocale();
   const progress = useMotionValue(0);
   const shatter = useMotionValue(0);
@@ -55,6 +73,7 @@ export default function PageLoader() {
   const [stage, setStage] = useState(0);
   const [ready, setReady] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [formed, setFormed] = useState(false);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -90,7 +109,11 @@ export default function PageLoader() {
       }
 
       if (reached === GATES.length && value === 1) {
-        if (!formedAt) formedAt = now;
+        if (!formedAt) {
+          formedAt = now;
+          setLoaderPhase("formed");
+          setFormed(true);
+        }
         if (now - formedAt >= HOLD_FORMED_MS) {
           setReady(true);
           return;
@@ -138,6 +161,7 @@ export default function PageLoader() {
 
   useEffect(() => {
     if (!ready) return;
+    setLoaderPhase("shattering");
     document.body.style.overflow = "";
     let timeout = 0;
 
@@ -168,6 +192,10 @@ export default function PageLoader() {
     };
   }, [ready, shatter, starSeeds]);
 
+  useEffect(() => {
+    if (hidden) setLoaderPhase("done");
+  }, [hidden]);
+
   if (hidden) return null;
 
   const gateLabels = [
@@ -179,6 +207,9 @@ export default function PageLoader() {
 
   return (
     <div
+      {...{ [LOADER_MARKER_ATTR]: "" }}
+      // See globals.css: the flight behind is not painted until this goes.
+      data-loader-covering={formed ? undefined : ""}
       role="status"
       aria-live="polite"
       aria-busy={!ready}
@@ -235,7 +266,7 @@ export default function PageLoader() {
           shatter={shatter}
           shatterInto={starSeeds}
           size={markSize}
-          particleCount={1100}
+          particleCount={particleCountFor(markSize)}
           disperseStrength={Math.round(markSize * 1.5)}
           className="absolute inset-0 h-full w-full"
         />

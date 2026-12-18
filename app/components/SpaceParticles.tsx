@@ -24,6 +24,7 @@ import {
   type StarfieldGatherDetail,
   type StarfieldSeedDetail,
 } from "../lib/starfield";
+import { useLoaderPhaseAtLeast } from "../lib/loader-phase";
 
 const PARTICLE_COUNT = 620;
 const INITIAL_PARTICLES = 240;
@@ -104,8 +105,15 @@ function createGlazeTexture(): Texture {
 
 export default function SpaceParticles() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // The field sits behind the loader's opaque sky until the mark has formed,
+  // so building it any earlier — a WebGL context, shader compilation on the
+  // first render, then a render every frame — only took main-thread time
+  // from the particles assembling in front of it. It is built during the
+  // formed hold instead, which is still well before the hand-off seeds it.
+  const behindLoader = !useLoaderPhaseAtLeast("formed");
 
   useEffect(() => {
+    if (behindLoader) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -552,7 +560,7 @@ export default function SpaceParticles() {
       material.map?.dispose();
       material.dispose();
     };
-  }, []);
+  }, [behindLoader]);
 
   return (
     <canvas

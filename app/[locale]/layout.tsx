@@ -20,44 +20,36 @@ import { PERSON_ID, SITE_NAME } from "../lib/seo";
 import { notFound } from "next/navigation";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const marvel = localFont({
-  src: [
-    { path: "../../public/fonts/Marvel-Regular.ttf", weight: "400", style: "normal" },
-    { path: "../../public/fonts/Marvel-Italic.ttf", weight: "400", style: "italic" },
-    { path: "../../public/fonts/Marvel-Bold.ttf", weight: "700", style: "normal" },
-    { path: "../../public/fonts/Marvel-BoldItalic.ttf", weight: "700", style: "italic" },
-  ],
-  variable: "--font-marvel",
-  display: "swap",
-  fallback: ["Segoe UI", "Arial", "sans-serif"],
-});
-
+// The signature faces only ever set "Umar Suhail", so each is subset to
+// printable ASCII and shipped as WOFF2 (~110 KB for all five, against ~955 KB
+// of TTF). They are preloaded and `display: block`, so every byte here sat on
+// the loader's critical path: the loader waits on `document.fonts.ready`.
 const signLeckerli = localFont({
-  src: "../../public/fonts/signs/LeckerliOne-Regular.ttf",
+  src: "../../public/fonts/signs/LeckerliOne-Regular.latin.woff2",
   variable: "--font-sign-leckerli",
   display: "block",
   fallback: ["cursive"],
 });
 const signPacifico = localFont({
-  src: "../../public/fonts/signs/Pacifico-Regular.ttf",
+  src: "../../public/fonts/signs/Pacifico-Regular.latin.woff2",
   variable: "--font-sign-pacifico",
   display: "block",
   fallback: ["cursive"],
 });
 const signSendFlowers = localFont({
-  src: "../../public/fonts/signs/SendFlowers-Regular.ttf",
+  src: "../../public/fonts/signs/SendFlowers-Regular.latin.woff2",
   variable: "--font-sign-sendflowers",
   display: "block",
   fallback: ["cursive"],
 });
 const signStyleScript = localFont({
-  src: "../../public/fonts/signs/StyleScript-Regular.ttf",
+  src: "../../public/fonts/signs/StyleScript-Regular.latin.woff2",
   variable: "--font-sign-stylescript",
   display: "block",
   fallback: ["cursive"],
 });
 const passion = localFont({
-  src: "../../public/fonts/signs/PassionsConflict-Regular.ttf",
+  src: "../../public/fonts/signs/PassionsConflict-Regular.latin.woff2",
   variable: "--font-sign-passion",
   display: "block",
   fallback: ["cursive"],
@@ -257,7 +249,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${marvel.variable} ${plexSans.variable} ${plexMono.variable} ${sairaCondensed.variable} ${sairaStencil.variable} ${signatureFontVars} relative min-h-screen antialiased`}
+        className={`${plexSans.variable} ${plexMono.variable} ${sairaCondensed.variable} ${sairaStencil.variable} ${signatureFontVars} relative min-h-screen antialiased`}
       >
         <LocaleProvider locale={locale}>
           <SerwistProvider swUrl="/serwist/sw.js">
