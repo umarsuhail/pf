@@ -3,6 +3,9 @@ import { locales, type Locale } from "../i18n/config";
 
 export const SITE_URL = "https://umar.website";
 export const PERSON_ID = `${SITE_URL}/#umar`;
+// The name a search result, a shared link and an installed app show for the
+// site as a whole. A recruiter reads it before anything else on the page.
+export const SITE_NAME = "Umar Suhail · Lead Frontend Engineer";
 
 const ogLocales: Record<Locale, string> = { en: "en_US", de: "de_DE", ar: "ar_AE" };
 
@@ -40,7 +43,7 @@ export function pageMetadata({
       title,
       description,
       url: `/${locale}${path}`,
-      siteName: "SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
+      siteName: SITE_NAME,
       locale: ogLocales[locale],
       type: "website",
       images: [image],

@@ -69,10 +69,10 @@ export const experiences = [
     description:
       "Building AI-powered face recognition systems and enterprise dashboards for biometric solutions.",
     achievements: [
-      "Developing scalable frontend applications using React and Next.js for face recognition platforms",
-      "Architecting real-time monitoring dashboards for biometric transaction processing",
-      "Implementing modern UI/UX designs with focus on performance and accessibility",
-      "Collaborating with AI/ML teams to integrate computer vision features into web applications",
+      "Building the frontend of a biometric face recognition platform used across UAE government and enterprise clients",
+      "Multi-tenant dashboards serving 50+ tenants from a single application, with real-time biometric transaction monitoring",
+      "Cut initial bundle size by over 30% with code splitting, lazy loading and memoisation",
+      "Architected reusable React component libraries and design tokens shared across product surfaces",
     ],
     technologies: ["React", "Next.js", "TypeScript", "Redux", "Tailwind CSS"],
   },
@@ -84,10 +84,10 @@ export const experiences = [
     description:
       "Led frontend development team building MLM software solutions and enterprise web applications.",
     achievements: [
-      "Led a team of developers delivering high-quality MLM software products",
-      "Architected scalable frontend solutions using React and modern JavaScript frameworks",
-      "Established coding standards and best practices improving code quality by 40%",
-      "Mentored junior developers and conducted code reviews to ensure delivery excellence",
+      "Led a frontend team of 5+ engineers on Epixel MLM Software, a SaaS platform serving thousands of concurrent users",
+      "Introduced Jenkins CI for linting, unit tests and build checks, cutting regression cycles by ~40%",
+      "Rebuilt critical dashboard modules in Next.js (SSR and SSG), improving SEO and time-to-interactive",
+      "Mentored junior developers, ran code reviews and set coding standards",
     ],
     technologies: ["React", "Next.js", "TypeScript", "Redux", "Material-UI"],
   },
@@ -124,7 +124,7 @@ export const experiences = [
 ];
 
 export const aboutMe =
-  "I'm Umar Suhail, a software developer from Thrissur, Kerala, currently based in Abu Dhabi, UAE. As a Lead Frontend Engineer with 7+ years of experience, I build high-performance web applications at Emirates Face Recognition (EFR), Abu Dhabi. My career spans UI Developer at Uvionics Tech (India), Software Engineer at Aspire Systems (India), Development Team Lead at Epixel Solutions (India), and now Application Developer at EFR (UAE). I specialise in React, Next.js, TypeScript, Redux Toolkit, Tailwind CSS, and UI/UX design with Figma and Adobe Creative Suite.";
+  "I'm Umar Suhail, a software developer from Thrissur, Kerala, currently based in Abu Dhabi, UAE. As a Lead Frontend Engineer with 8+ years of experience, I build high-performance web applications at Emirates Face Recognition (EFR), Abu Dhabi. My career spans UI Developer at Uvionics Tech (India), Software Engineer at Aspire Systems (India), Development Team Lead at Epixel Solutions (India), and now Application Developer at EFR (UAE). I specialise in React, Next.js, TypeScript, Redux Toolkit, Tailwind CSS, and UI/UX design with Figma and Adobe Creative Suite.";
 
 export const contact = {
   email: "umarsuhail112@gmail.com",
