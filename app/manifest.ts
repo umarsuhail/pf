@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
-    short_name: "SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
+    name: "SpaceShip · Umar Suhail, Lead Frontend Engineer",
+    short_name: "Umar Suhail",
     description:
-      "SpaceShip - ft Umar Suhail, SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE — the interactive portfolio of Umar Suhail, Lead Frontend Engineer and Application Developer.",
+      "SpaceShip — the interactive portfolio of Umar Suhail, Lead Frontend Engineer and Application Developer.",
     start_url: "/",
     scope: "/",
     display: "standalone",

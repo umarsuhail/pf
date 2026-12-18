@@ -715,6 +715,13 @@ function BillboardCard({
                   {href.startsWith("tel:") ? messages.common.call : label}
                 </a>
               ))}
+              <a
+                href={RESUME_PDF_URL}
+                download
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 ${buttonClass}`}
+              >
+                {messages.flight.resume}
+              </a>
               <Link
                 href={localizedHref("/contact")}
                 className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 ${buttonClass}`}
@@ -814,7 +821,7 @@ function BillboardCard({
                     isMobile ? "text-xs" : "text-sm"
                   }`}
                 >
-                  {messages.sections.contact}
+                  {messages.flight.hireMe}
                 </Link>
               )}
             </div>
