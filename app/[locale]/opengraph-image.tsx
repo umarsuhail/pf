@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { YEARS } from "../data/profile";
 
 // The card a recruiter sees when the link is pasted into LinkedIn, WhatsApp,
 // Slack or email. It has to say who, what and where before anyone clicks, so
@@ -39,7 +40,7 @@ export default async function Image() {
           </div>
           <div style={{ fontSize: 44, color: "#cbd5e1", marginTop: 14 }}>Lead Frontend Engineer</div>
           <div style={{ fontSize: 30, color: "#94a3b8", marginTop: 28, lineHeight: 1.4 }}>
-            8+ years · React · Next.js · TypeScript
+            {`${YEARS}+ years · React · Next.js · TypeScript`}
           </div>
           <div style={{ fontSize: 30, color: "#94a3b8", lineHeight: 1.4 }}>
             Enterprise dashboards · Biometric platforms

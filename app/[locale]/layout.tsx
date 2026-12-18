@@ -16,7 +16,7 @@ import { LocaleProvider } from "../i18n/LocaleProvider";
 import { isLocale, localeDirection, locales, type Locale } from "../i18n/config";
 import { messages } from "../i18n/messages";
 import { contactMethods } from "../data/sections";
-import { PERSON_ID, SITE_NAME } from "../lib/seo";
+import { jsonLdHtml, PERSON_ID, SITE_NAME } from "../lib/seo";
 import { notFound } from "next/navigation";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -112,6 +112,10 @@ const baseMetadata: Metadata = {
     "Frontend Engineer Abu Dhabi",
     "Next.js Developer UAE",
     "React Developer Abu Dhabi",
+    "Senior Frontend Engineer UAE",
+    "Lead Frontend Engineer Abu Dhabi",
+    "TypeScript Developer UAE",
+    "Hire React Developer Abu Dhabi",
     "umar.website",
   ],
   authors: [{ name: "Umar Suhail", url: "https://umar.website" }],
@@ -205,6 +209,7 @@ const jsonLd = {
   email: "mailto:umarsuhail112@gmail.com",
   telephone: "+971551912074",
   worksFor: { "@type": "Organization", name: "Emirates Face Recognition" },
+  homeLocation: { "@type": "Place", name: "Thrissur, Kerala, India" },
   hasOccupation: {
     "@type": "Occupation",
     name: "Lead Frontend Engineer",
@@ -226,6 +231,11 @@ const jsonLd = {
     "Frontend Engineering",
     "UI/UX Design",
     "Web Development",
+    "Redux",
+    "Tailwind CSS",
+    "Real-time Monitoring Dashboards",
+    "Multi-tenant SaaS",
+    "Biometric and KYC Workflows",
   ],
 };
 
@@ -253,7 +263,7 @@ export default async function RootLayout({
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={jsonLdHtml(jsonLd)}
         />
       </head>
       <body

@@ -1,4 +1,5 @@
 import type { Locale } from "./config";
+import { YEARS } from "../data/profile";
 
 const en = {
   language: "Language",
@@ -35,7 +36,7 @@ const en = {
   flight: {
     iBuild: "I build",
     phrases: ["live dashboards", "reliable apps", "modern products", "fast interfaces", "scalable systems", "clear experiences"],
-    meta: ["Lead Frontend Engineer", "8+ years · React & Next.js", "Abu Dhabi · Open to roles"],
+    meta: ["Lead Frontend Engineer", `${YEARS}+ years · React & Next.js`, "Abu Dhabi · Open to roles"],
     flyTo: "Fly to",
     thanks: "Thank you for flying",
     keepScrolling: "Keep scrolling to come back around",
@@ -58,7 +59,7 @@ const en = {
   home: {
     greeting: "Hi, I'm",
     role: "Lead Frontend Engineer",
-    experience: "8+ Years Experience",
+    experience: `${YEARS}+ Years Experience`,
     intro:
       "I'm based in Abu Dhabi. I lead frontend development for enterprise web apps with React, Next.js and TypeScript, from accessible design systems to real-time biometric and operations dashboards.",
     viewWork: "View My Work",
@@ -113,7 +114,7 @@ const en = {
   metadata: {
     title: "Umar Suhail | Lead Frontend Engineer (React, Next.js), Abu Dhabi",
     description:
-      "Lead frontend engineer in Abu Dhabi with 8+ years in React, Next.js and TypeScript. Multi-tenant enterprise dashboards, biometric platforms and design systems. Open to senior and lead roles.",
+      `Lead frontend engineer in Abu Dhabi with ${YEARS}+ years in React, Next.js and TypeScript. Multi-tenant enterprise dashboards, biometric platforms and design systems. Open to senior and lead roles.`,
   },
 } as const;
 
@@ -145,7 +146,7 @@ const de: Messages = {
   flight: {
     iBuild: "Ich entwickle",
     phrases: ["Live-Dashboards", "zuverlässige Apps", "moderne Produkte", "schnelle Oberflächen", "skalierbare Systeme", "klare Erlebnisse"],
-    meta: ["Lead Frontend Engineer", "8+ Jahre · React & Next.js", "Abu Dhabi · Offen für neue Rollen"],
+    meta: ["Lead Frontend Engineer", `${YEARS}+ Jahre · React & Next.js`, "Abu Dhabi · Offen für neue Rollen"],
     flyTo: "Fliege zu",
     thanks: "Danke fürs Mitfliegen",
     keepScrolling: "Scrolle weiter, um zum Anfang zurückzukehren",
@@ -161,7 +162,7 @@ const de: Messages = {
   home: {
     greeting: "Hallo, ich bin",
     role: "Lead Frontend Engineer",
-    experience: "8+ Jahre Erfahrung",
+    experience: `${YEARS}+ Jahre Erfahrung`,
     intro: "Ich lebe in Abu Dhabi und leite die Frontend-Entwicklung für Unternehmensanwendungen mit React, Next.js und TypeScript. Dazu gehören barrierefreie Designsysteme sowie Echtzeit-Dashboards für biometrische Anwendungen und Betriebsabläufe.",
     viewWork: "Meine Arbeit ansehen",
     downloadCv: "Lebenslauf herunterladen",
@@ -173,7 +174,7 @@ const de: Messages = {
   skills: { everything: "Alles", filter: "Kenntnisse nach Disziplin filtern", layover: "Zwischenstopp: Kenntnisse", tools: "Werkzeuge, mit denen ich ausliefere", frontend: "Frontend-Entwicklung", design: "UI/UX-Design", backend: "Backend und Werkzeuge", expert: "Experte", intermediate: "Fortgeschritten" },
   experience: { timeline: "Beruflicher Werdegang", workedOn: "Projekte", started: "Beginn" },
   contact: { callback: "Rückruf anfordern", name: "Dein Name", phone: "Telefonnummer", email: "E-Mail (optional)", time: "Bevorzugte Uhrzeit (optional)", message: "Worüber möchtest du sprechen? (optional)", required: "Bitte gib deinen Namen und deine Telefonnummer ein.", sending: "Wird gesendet...", success: "Anfrage gesendet — Umar meldet sich in Kürze.", failed: "Die Anfrage konnte nicht gesendet werden." },
-  metadata: { title: "Umar Suhail | Lead Frontend Engineer (React, Next.js), Abu Dhabi", description: "Lead Frontend Engineer in Abu Dhabi mit 8+ Jahren Erfahrung in React, Next.js und TypeScript. Mandantenfähige Unternehmens-Dashboards, biometrische Plattformen und Designsysteme. Offen für Senior- und Lead-Rollen." },
+  metadata: { title: "Umar Suhail | Lead Frontend Engineer (React, Next.js), Abu Dhabi", description: `Lead Frontend Engineer in Abu Dhabi mit ${YEARS}+ Jahren Erfahrung in React, Next.js und TypeScript. Mandantenfähige Unternehmens-Dashboards, biometrische Plattformen und Designsysteme. Offen für Senior- und Lead-Rollen.` },
 };
 
 const ar: Messages = {
@@ -184,7 +185,7 @@ const ar: Messages = {
   flight: {
     iBuild: "أنا أبني",
     phrases: ["لوحات معلومات", "تطبيقات موثوقة", "منتجات حديثة", "واجهات سريعة", "أنظمة قابلة للتوسع", "تجارب واضحة"],
-    meta: ["مهندس واجهات أمامية قائد", "أكثر من 8 سنوات · React وNext.js", "أبوظبي · منفتح على فرص العمل"],
+    meta: ["مهندس واجهات أمامية قائد", `أكثر من ${YEARS} سنوات · React وNext.js`, "أبوظبي · منفتح على فرص العمل"],
     flyTo: "انتقل إلى",
     thanks: "شكراً لمرافقتك في الرحلة",
     keepScrolling: "تابع التمرير للعودة إلى البداية",
@@ -200,7 +201,7 @@ const ar: Messages = {
   home: {
     greeting: "مرحباً، أنا",
     role: "مهندس واجهات أمامية أول",
-    experience: "أكثر من 8 سنوات من الخبرة",
+    experience: `أكثر من ${YEARS} سنوات من الخبرة`,
     intro: "أقيم في أبوظبي وأقود تطوير واجهات تطبيقات الويب للمؤسسات باستخدام React وNext.js وTypeScript، من أنظمة التصميم المراعية لإمكانية الوصول إلى لوحات المراقبة اللحظية للمعاملات الحيوية والعمليات.",
     viewWork: "شاهد أعمالي",
     downloadCv: "تنزيل السيرة الذاتية",

@@ -1,4 +1,5 @@
 import type { Locale } from "./config";
+import { YEARS } from "../data/profile";
 
 // Copy for the two pages that sit outside the flight: /dashboards (what a
 // client can hire Umar for) and /about. Kept out of messages.ts because that
@@ -77,7 +78,7 @@ const enDashboards: DashboardsCopy = {
   whatsapp: "Message me on WhatsApp",
   imageAlt: "UAE ICP dashboard showing tenants, transaction trends and success rates",
   stats: [
-    { value: "8+", label: "years building web applications" },
+    { value: `${YEARS}+`, label: "years building web applications" },
     { value: "50+", label: "tenants served from one dashboard" },
     { value: "1M+", label: "transactions monitored" },
   ],
@@ -232,7 +233,7 @@ const deDashboards: DashboardsCopy = {
   whatsapp: "Per WhatsApp schreiben",
   imageAlt: "UAE-ICP-Dashboard mit Mandanten, Transaktionsverlauf und Erfolgsquoten",
   stats: [
-    { value: "8+", label: "Jahre Erfahrung mit Webanwendungen" },
+    { value: `${YEARS}+`, label: "Jahre Erfahrung mit Webanwendungen" },
     { value: "50+", label: "Mandanten in einem Dashboard" },
     { value: "1 Mio.+", label: "überwachte Transaktionen" },
   ],
@@ -387,7 +388,7 @@ const arDashboards: DashboardsCopy = {
   whatsapp: "راسلني عبر واتساب",
   imageAlt: "لوحة معلومات UAE ICP تعرض المستأجرين واتجاه المعاملات ومعدلات النجاح",
   stats: [
-    { value: "+8", label: "سنوات في بناء تطبيقات الويب" },
+    { value: `+${YEARS}`, label: "سنوات في بناء تطبيقات الويب" },
     { value: "+50", label: "مستأجراً في لوحة واحدة" },
     { value: "+1M", label: "معاملة تمت مراقبتها" },
   ],

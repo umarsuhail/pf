@@ -1,5 +1,6 @@
 import { cards, contactMethods, type FlightCard } from "../data/sections";
 import type { Locale } from "./config";
+import { YEARS } from "../data/profile";
 
 type CardCopy = Pick<FlightCard, "eyebrow" | "title" | "description" | "details" | "cta"> & {
   projects?: Array<Pick<NonNullable<FlightCard["projects"]>[number], "title" | "description" | "category">>;
@@ -11,7 +12,7 @@ const de: Record<string, CardCopy> = {
     eyebrow: "01 / Hallo",
     title: "",
     description: "Hallo, ich bin Umar Suhail, Senior Frontend Developer mit mehr als sieben Jahren Erfahrung in der Entwicklung moderner, skalierbarer Webanwendungen. Meine Erfahrung umfasst Frontend-Entwicklung, Anwendungsarchitektur, UI Engineering sowie datengetriebene und interaktive digitale Erlebnisse mit einer breiten Palette moderner Technologien und Werkzeuge. Ich verwandle komplexe Ideen gern in intuitive, leistungsstarke Produkte – von Unternehmens-Dashboards und Geschäftsanwendungen bis hin zu KI-gestützten und interaktiven Erlebnissen. Willkommen in meinem Portfolio. Entdecke meine Arbeit und sieh dir an, woran ich gebaut habe.",
-    details: ["Next.js- und Frontend-Entwickler in Abu Dhabi", "Ursprünglich aus Thrissur, Kerala", "Spezialisiert auf UI/UX-Design und Frontend-Architektur", "Auch gesucht als Umer Suhail, Omer Suhail und Umar Sohail", "Zahlen: 8+ Jahre Erfahrung, 6+ Projekte, 1 Mio.+ überwachte Transaktionen, 50+ Mandantenkonfigurationen"],
+    details: ["Next.js- und Frontend-Entwickler in Abu Dhabi", "Ursprünglich aus Thrissur, Kerala", "Spezialisiert auf UI/UX-Design und Frontend-Architektur", "Auch gesucht als Umer Suhail, Omer Suhail und Umar Sohail", `Zahlen: ${YEARS}+ Jahre Erfahrung, 6+ Projekte, 1 Mio.+ überwachte Transaktionen, 50+ Mandantenkonfigurationen`],
     cta: "Profildetails",
   },
   skills: {
@@ -66,7 +67,7 @@ const ar: Record<string, CardCopy> = {
     eyebrow: "01 / مرحباً",
     title: "",
     description: "مرحباً، أنا عمر سهيل، مطوّر واجهات أمامية أول أمتلك أكثر من سبع سنوات من الخبرة في بناء تطبيقات ويب حديثة وقابلة للتوسع. تشمل خبرتي تطوير الواجهات الأمامية وهندسة التطبيقات وهندسة واجهات المستخدم وبناء تجارب رقمية تفاعلية قائمة على البيانات باستخدام مجموعة واسعة من التقنيات والأدوات الحديثة. أستمتع بتحويل الأفكار المعقدة إلى منتجات سهلة الاستخدام وعالية الأداء، من لوحات معلومات المؤسسات وتطبيقات الأعمال إلى التجارب التفاعلية المدعومة بالذكاء الاصطناعي. أهلاً بك في معرض أعمالي. استكشف أعمالي وتعرّف إلى ما بنيته.",
-    details: ["مطوّر Next.js وواجهات أمامية في أبوظبي", "من مدينة ثريسور في كيرالا", "متخصص في تصميم UI/UX وهندسة الواجهات الأمامية", "يُبحث عنه أيضاً باسم Umer Suhail وOmer Suhail وUmar Sohail", "الأرقام: أكثر من 8 سنوات خبرة، وأكثر من 6 مشاريع، وأكثر من مليون معاملة مراقبة، وأكثر من 50 إعداداً للمستأجرين"],
+    details: ["مطوّر Next.js وواجهات أمامية في أبوظبي", "من مدينة ثريسور في كيرالا", "متخصص في تصميم UI/UX وهندسة الواجهات الأمامية", "يُبحث عنه أيضاً باسم Umer Suhail وOmer Suhail وUmar Sohail", `الأرقام: أكثر من ${YEARS} سنوات خبرة، وأكثر من 6 مشاريع، وأكثر من مليون معاملة مراقبة، وأكثر من 50 إعداداً للمستأجرين`],
     cta: "تفاصيل الملف الشخصي",
   },
   skills: {
