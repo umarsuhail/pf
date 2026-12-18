@@ -1,5 +1,8 @@
 
 import { NARRATION_SCRIPT } from "./narration";
+import { getYearsOfExperience } from "./profile";
+
+const YEARS = getYearsOfExperience();
 
 export const contactMethods = [
   { label: "Email", value: "umarsuhail112@gmail.com", href: "mailto:umarsuhail112@gmail.com", featured: true },
@@ -68,7 +71,7 @@ export const cards: FlightCard[] = [
       "Originally from Thrissur, Kerala",
       "Specialises in UI/UX design and frontend architecture",
       "Also searched as Umer Suhail, Omer Suhail, and Umar Sohail",
-      "Stats: 7+ years experience, 6+ projects delivered, 1M+ transactions monitored, 50+ tenant configurations",
+      `Stats: ${YEARS}+ years experience, 6+ projects delivered, 1M+ transactions monitored, 50+ tenant configurations`,
     ],
     cta: "Profile Details",
     align: "left",

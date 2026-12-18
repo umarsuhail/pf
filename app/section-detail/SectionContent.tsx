@@ -26,11 +26,12 @@ import { ProjectMissionLog } from "./ProjectMissionLog";
 import { SkillsShowcase } from "./SkillsShowcase";
 import { DirectContact } from "./DirectContact";
 import { useLocale } from "../i18n/LocaleProvider";
+import { getYearsOfExperience } from "../data/profile";
 
 const RESUME_PDF_URL = "/umar-suhail-resume-2026.pdf";
 
 const HOME_STATS = [
-  { Icon: HistoryIcon, value: "7+", label: "Years Experience" },
+  { Icon: HistoryIcon, value: `${getYearsOfExperience()}+`, label: "Years Experience" },
   { Icon: FolderKanbanIcon, value: "6+", label: "Projects Delivered" },
   { Icon: ActivityIcon, value: "1M+", label: "Transactions Monitored" },
   { Icon: CpuIcon, value: "50+", label: "Tenant Configurations" },
@@ -337,6 +338,24 @@ export function SectionContent({
               <p className="detail-copy mt-6 max-w-[62ch] text-lg leading-relaxed sm:text-xl lg:text-[1.375rem]">
                 <NarratedText id={card.id} text={card.description} />
               </p>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a
+                  href={contactMethods[0].href}
+                  className="detail-action-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold hover:-translate-y-0.5"
+                >
+                  {messages.common.email}
+                  <ArrowRightIcon size={14} aria-hidden="true" />
+                </a>
+                <a
+                  href={RESUME_PDF_URL}
+                  download
+                  className="detail-action-secondary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold hover:-translate-y-0.5"
+                >
+                  {messages.home.downloadCv}
+                  <DownloadIcon size={14} aria-hidden="true" />
+                </a>
+              </div>
 
               <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
                 {contactMethods.map(({ label, value, href }) => (

@@ -715,6 +715,17 @@ function BillboardCard({
                   {href.startsWith("tel:") ? messages.common.call : label}
                 </a>
               ))}
+              {/* The last panel is where a recruiter decides to get in touch, and
+                  the CV is what they forward. It was only reachable from detail
+                  pages after the resume card was removed. */}
+              <a
+                href={RESUME_PDF_URL}
+                download
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 ${buttonClass}`}
+              >
+                <DownloadIcon size={12} aria-hidden="true" />
+                {messages.home.downloadCv}
+              </a>
               <Link
                 href={localizedHref("/contact")}
                 className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 ${buttonClass}`}

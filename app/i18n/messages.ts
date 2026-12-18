@@ -1,4 +1,7 @@
 import type { Locale } from "./config";
+import { getYearsOfExperience } from "../data/profile";
+
+const YEARS = getYearsOfExperience();
 
 const en = {
   language: "Language",
@@ -56,7 +59,7 @@ const en = {
   home: {
     greeting: "Hi, I'm",
     role: "Lead Frontend Engineer",
-    experience: "7+ Years Experience",
+    experience: `${YEARS}+ Years Experience`,
     intro:
       "I'm based in Abu Dhabi. I lead frontend development for enterprise web apps with React, Next.js and TypeScript, from accessible design systems to real-time biometric and operations dashboards.",
     viewWork: "View My Work",
@@ -110,8 +113,7 @@ const en = {
   },
   metadata: {
     title: "Umar Suhail | Frontend Engineer & Dashboard Developer, Abu Dhabi",
-    description:
-      "Senior frontend engineer in Abu Dhabi, UAE. React, Next.js and TypeScript for accessible web apps, design systems and enterprise dashboards.",
+    description: `Senior frontend engineer in Abu Dhabi, UAE, with ${YEARS}+ years in React, Next.js and TypeScript: enterprise dashboards, real-time monitoring and accessible web apps. Open to new opportunities.`,
   },
 } as const;
 
@@ -157,7 +159,7 @@ const de: Messages = {
   home: {
     greeting: "Hallo, ich bin",
     role: "Lead Frontend Engineer",
-    experience: "7+ Jahre Erfahrung",
+    experience: `${YEARS}+ Jahre Erfahrung`,
     intro: "Ich lebe in Abu Dhabi und leite die Frontend-Entwicklung für Unternehmensanwendungen mit React, Next.js und TypeScript. Dazu gehören barrierefreie Designsysteme sowie Echtzeit-Dashboards für biometrische Anwendungen und Betriebsabläufe.",
     viewWork: "Meine Arbeit ansehen",
     downloadCv: "Lebenslauf herunterladen",
@@ -169,7 +171,7 @@ const de: Messages = {
   skills: { everything: "Alles", filter: "Kenntnisse nach Disziplin filtern", layover: "Zwischenstopp: Kenntnisse", tools: "Werkzeuge, mit denen ich ausliefere", frontend: "Frontend-Entwicklung", design: "UI/UX-Design", backend: "Backend und Werkzeuge", expert: "Experte", intermediate: "Fortgeschritten" },
   experience: { timeline: "Beruflicher Werdegang", workedOn: "Projekte", started: "Beginn" },
   contact: { callback: "Rückruf anfordern", name: "Dein Name", phone: "Telefonnummer", email: "E-Mail (optional)", time: "Bevorzugte Uhrzeit (optional)", message: "Worüber möchtest du sprechen? (optional)", required: "Bitte gib deinen Namen und deine Telefonnummer ein.", sending: "Wird gesendet...", success: "Anfrage gesendet — Umar meldet sich in Kürze.", failed: "Die Anfrage konnte nicht gesendet werden." },
-  metadata: { title: "Umar Suhail | Frontend Engineer und Dashboard-Entwickler, Abu Dhabi", description: "Senior Frontend Engineer in Abu Dhabi, VAE. React, Next.js und TypeScript für barrierefreie Webanwendungen, Designsysteme und Unternehmens-Dashboards." },
+  metadata: { title: "Umar Suhail | Frontend Engineer und Dashboard-Entwickler, Abu Dhabi", description: `Senior Frontend Engineer in Abu Dhabi, VAE, mit ${YEARS}+ Jahren Erfahrung in React, Next.js und TypeScript: Unternehmens-Dashboards, Echtzeit-Monitoring und barrierefreie Webanwendungen. Offen für neue Möglichkeiten.` },
 };
 
 const ar: Messages = {
@@ -194,7 +196,7 @@ const ar: Messages = {
   home: {
     greeting: "مرحباً، أنا",
     role: "مهندس واجهات أمامية أول",
-    experience: "أكثر من 7 سنوات من الخبرة",
+    experience: `أكثر من ${YEARS} سنوات من الخبرة`,
     intro: "أقيم في أبوظبي وأقود تطوير واجهات تطبيقات الويب للمؤسسات باستخدام React وNext.js وTypeScript، من أنظمة التصميم المراعية لإمكانية الوصول إلى لوحات المراقبة اللحظية للمعاملات الحيوية والعمليات.",
     viewWork: "شاهد أعمالي",
     downloadCv: "تنزيل السيرة الذاتية",
@@ -206,7 +208,7 @@ const ar: Messages = {
   skills: { everything: "الكل", filter: "تصفية المهارات حسب التخصص", layover: "محطة المهارات", tools: "أدوات أستخدمها لإنجاز المنتجات", frontend: "تطوير الواجهات الأمامية", design: "تصميم UI/UX", backend: "الخلفية والأدوات", expert: "خبير", intermediate: "متوسط" },
   experience: { timeline: "المسار المهني", workedOn: "عملت على", started: "بدأت في" },
   contact: { callback: "طلب معاودة الاتصال", name: "اسمك", phone: "رقم الهاتف", email: "البريد الإلكتروني (اختياري)", time: "الوقت المفضل (اختياري)", message: "ما الذي تود مناقشته؟ (اختياري)", required: "يرجى إدخال اسمك ورقم هاتفك.", sending: "جارٍ الإرسال...", success: "تم إرسال الطلب — سيتواصل معك عمر قريباً.", failed: "تعذر إرسال الطلب." },
-  metadata: { title: "عمر سهيل | مهندس واجهات أمامية ومطوّر لوحات معلومات، أبوظبي", description: "مهندس واجهات أمامية أول في أبوظبي، الإمارات. أستخدم React وNext.js وTypeScript لبناء تطبيقات ويب تراعي إمكانية الوصول وأنظمة تصميم ولوحات معلومات للمؤسسات." },
+  metadata: { title: "عمر سهيل | مهندس واجهات أمامية ومطوّر لوحات معلومات، أبوظبي", description: `مهندس واجهات أمامية أول في أبوظبي، الإمارات، بخبرة تزيد على ${YEARS} سنوات في React وNext.js وTypeScript: لوحات معلومات للمؤسسات ومراقبة فورية وتطبيقات ويب تراعي إمكانية الوصول. منفتح على فرص جديدة.` },
 };
 
 export const messages: Record<Locale, Messages> = { en, de, ar };

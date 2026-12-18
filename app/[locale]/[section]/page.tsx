@@ -5,6 +5,7 @@ import { cardGradients, cards } from "../../data/sections";
 import { isLocale, locales, type Locale } from "../../i18n/config";
 import { getLocalizedCards } from "../../i18n/sections";
 import { SectionContent } from "../../section-detail/SectionContent";
+import { SITE_NAME } from "../../lib/seo";
 
 const detailSections = cards.filter((card) => card.id !== "resume");
 
@@ -44,10 +45,18 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${card.title} | SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE`,
+      title: `${card.title} | Umar Suhail`,
       description: card.description,
       type: "article",
-      ...(card.image && { images: [{ url: card.image }] }),
+      siteName: SITE_NAME,
+      // A section's own openGraph replaces the layout's, file image included,
+      // so a panel without art falls back to the site card explicitly.
+      images: [card.image ? { url: card.image } : { url: `/${locale}/opengraph-image`, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${card.title} | Umar Suhail`,
+      description: card.description,
     },
   };
 }

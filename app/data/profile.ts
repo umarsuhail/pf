@@ -124,7 +124,7 @@ export const experiences = [
 ];
 
 export const aboutMe =
-  "I'm Umar Suhail, a software developer from Thrissur, Kerala, currently based in Abu Dhabi, UAE. As a Lead Frontend Engineer with 7+ years of experience, I build high-performance web applications at Emirates Face Recognition (EFR), Abu Dhabi. My career spans UI Developer at Uvionics Tech (India), Software Engineer at Aspire Systems (India), Development Team Lead at Epixel Solutions (India), and now Application Developer at EFR (UAE). I specialise in React, Next.js, TypeScript, Redux Toolkit, Tailwind CSS, and UI/UX design with Figma and Adobe Creative Suite.";
+  `I'm Umar Suhail, a software developer from Thrissur, Kerala, currently based in Abu Dhabi, UAE. As a Lead Frontend Engineer with ${getYearsOfExperience()}+ years of experience, I build high-performance web applications at Emirates Face Recognition (EFR), Abu Dhabi. My career spans UI Developer at Uvionics Tech (India), Software Engineer at Aspire Systems (India), Development Team Lead at Epixel Solutions (India), and now Application Developer at EFR (UAE). I specialise in React, Next.js, TypeScript, Redux Toolkit, Tailwind CSS, and UI/UX design with Figma and Adobe Creative Suite.`;
 
 export const contact = {
   email: "umarsuhail112@gmail.com",

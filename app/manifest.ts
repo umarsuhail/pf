@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
+import { SITE_FULL_NAME } from "./lib/seo";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
-    short_name: "SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
+    name: SITE_FULL_NAME,
+    short_name: "SpaceShip",
     description:
-      "SpaceShip - ft Umar Suhail, SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE — the interactive portfolio of Umar Suhail, Lead Frontend Engineer and Application Developer.",
+      `${SITE_FULL_NAME}. The interactive portfolio of Umar Suhail, Lead Frontend Engineer and Application Developer in Abu Dhabi.`,
     start_url: "/",
     scope: "/",
     display: "standalone",

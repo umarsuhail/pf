@@ -16,7 +16,7 @@ import { LocaleProvider } from "../i18n/LocaleProvider";
 import { isLocale, localeDirection, locales, type Locale } from "../i18n/config";
 import { messages } from "../i18n/messages";
 import { contactMethods } from "../data/sections";
-import { PERSON_ID } from "../lib/seo";
+import { jsonLdHtml, PERSON_ID, SITE_NAME, SITE_FULL_NAME, TITLE_TEMPLATE } from "../lib/seo";
 import { notFound } from "next/navigation";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -99,7 +99,7 @@ const baseMetadata: Metadata = {
   metadataBase: new URL("https://umar.website"),
   title: {
     default: messages.en.metadata.title,
-    template: "%s | SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
+    template: TITLE_TEMPLATE,
   },
   description: messages.en.metadata.description,
   keywords: [
@@ -112,16 +112,20 @@ const baseMetadata: Metadata = {
     "Frontend Engineer Abu Dhabi",
     "Next.js Developer UAE",
     "React Developer Abu Dhabi",
+    "Senior Frontend Engineer UAE",
+    "Lead Frontend Engineer Abu Dhabi",
+    "TypeScript Developer UAE",
+    "Hire React Developer Abu Dhabi",
     "umar.website",
   ],
   authors: [{ name: "Umar Suhail", url: "https://umar.website" }],
   creator: "Umar Suhail",
-  applicationName: "SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
+  applicationName: SITE_NAME,
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
+    title: "SpaceShip",
   },
   icons: {
     icon: [
@@ -139,7 +143,7 @@ const baseMetadata: Metadata = {
     title: messages.en.metadata.title,
     description: messages.en.metadata.description,
     url: "https://umar.website",
-    siteName: "SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
+    siteName: SITE_FULL_NAME,
     locale: "en_US",
     type: "profile",
   },
@@ -166,7 +170,7 @@ export async function generateMetadata({
   const { title, description } = messages[locale].metadata;
   return {
     ...baseMetadata,
-    title: { default: title, template: "%s | SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE" },
+    title: { default: title, template: TITLE_TEMPLATE },
     description,
     alternates: {
       canonical: `/${locale}`,
@@ -200,6 +204,18 @@ const jsonLd = {
     .filter(({ href }) => href.startsWith("https://"))
     .map(({ href }) => href),
   jobTitle: "Lead Frontend Engineer",
+  description: messages.en.metadata.description,
+  image: "https://umar.website/images/me-s.jpg",
+  email: "mailto:umarsuhail112@gmail.com",
+  telephone: "+971551912074",
+  worksFor: {
+    "@type": "Organization",
+    name: "Emirates Face Recognition",
+  },
+  homeLocation: {
+    "@type": "Place",
+    name: "Thrissur, Kerala, India",
+  },
   address: {
     "@type": "PostalAddress",
     addressLocality: "Abu Dhabi",
@@ -215,6 +231,11 @@ const jsonLd = {
     "Frontend Engineering",
     "UI/UX Design",
     "Web Development",
+    "Redux",
+    "Tailwind CSS",
+    "Real-time Monitoring Dashboards",
+    "Multi-tenant SaaS",
+    "Biometric and KYC Workflows",
   ],
 };
 
@@ -242,7 +263,7 @@ export default async function RootLayout({
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={jsonLdHtml(jsonLd)}
         />
       </head>
       <body

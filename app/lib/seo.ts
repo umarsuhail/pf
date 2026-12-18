@@ -1,8 +1,18 @@
 import type { Metadata } from "next";
 import { locales, type Locale } from "../i18n/config";
+import { getYearsOfExperience } from "../data/profile";
 
 export const SITE_URL = "https://umar.website";
 export const PERSON_ID = `${SITE_URL}/#umar`;
+
+// One place for the site's own name. It reads in browser tabs, search results,
+// link previews and the installed app, so it has to stay short enough not to be
+// cut off and true as the years go by.
+export const SITE_NAME = "SpaceShip ft. Umar Suhail";
+export const SITE_TAGLINE = `Senior Frontend / UI Engineer, ${getYearsOfExperience()}+ years`;
+export const SITE_FULL_NAME = `${SITE_NAME}: ${SITE_TAGLINE}`;
+// Appended to page titles. Recruiters search for the person, so the name leads.
+export const TITLE_TEMPLATE = "%s | Umar Suhail";
 
 const ogLocales: Record<Locale, string> = { en: "en_US", de: "de_DE", ar: "ar_AE" };
 
@@ -40,7 +50,7 @@ export function pageMetadata({
       title,
       description,
       url: `/${locale}${path}`,
-      siteName: "SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
+      siteName: SITE_NAME,
       locale: ogLocales[locale],
       type: "website",
       images: [image],
