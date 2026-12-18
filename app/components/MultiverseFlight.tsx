@@ -32,6 +32,10 @@ import {
   PARKED_OPACITY,
   cameraTravelFor,
   cardDepthFor,
+  compactCardWidth,
+  compactCardWidthCss,
+  compactOffsetScale,
+  fitCardOffset,
 } from "../lib/camera";
 import {
   TRACK_VH,
@@ -338,6 +342,7 @@ function BillboardCard({
   isMobile,
   isStacked,
   mobileOffsetScale,
+  viewportWidth,
   smoothScrollProgress,
   revealApproach,
   revealStart,
@@ -349,6 +354,7 @@ function BillboardCard({
   isMobile: boolean;
   isStacked: boolean;
   mobileOffsetScale: number;
+  viewportWidth: number;
   smoothScrollProgress: MotionValue<number>;
   revealApproach: number;
   revealStart: number;
@@ -612,14 +618,19 @@ function BillboardCard({
       inert={isParked}
       initial={false}
       animate={{
-        width: isStacked
-          ? "min(82vw, 400px)"
-          : isMobile
-            ? "min(66vw, 500px)"
-            : card.width,
+        width: isMobile ? compactCardWidthCss(isStacked) : card.width,
+        // On a compact screen the sway is cut down to what still keeps the
+        // card, drawn at reading depth, fully on screen (see camera.ts).
         translateX: card.id === "contact"
           ? isMobile ? 0 : card.x + 60
-          : isMobile ? card.x * mobileOffsetScale : card.x,
+          : isMobile
+            ? fitCardOffset(
+                card.x * mobileOffsetScale,
+                compactCardWidth(viewportWidth, isStacked),
+                viewportWidth,
+                depth.bezel,
+              )
+            : card.x,
       }}
       transition={PHYSICS.expansion}
       className={`group/card absolute flex rounded-3xl border sm:rounded-4xl ${
@@ -872,6 +883,7 @@ export default function MultiverseFlight() {
   const [endMarkBox, setEndMarkBox] = useState(0);
   const [isStacked, setIsStacked] = useState(false);
   const [mobileOffsetScale, setMobileOffsetScale] = useState(0.45);
+  const [viewportWidth, setViewportWidth] = useState(0);
 
   useEffect(() => {
     let frame = 0;
@@ -882,11 +894,8 @@ export default function MultiverseFlight() {
 
       setCompact(width < 1024);
       setIsStacked(width < 1024 && height > width);
-      setMobileOffsetScale(
-        Math.round(
-          Math.min(0.45, Math.max(0.16, (width / 900) * 0.45)) * 200,
-        ) / 200,
-      );
+      setMobileOffsetScale(compactOffsetScale(width));
+      setViewportWidth(width);
 
       const quantizedHeight = Math.round(height / 80) * 80;
       const raw = Math.min(width * 0.72, quantizedHeight * 0.42, 460);
@@ -1940,6 +1949,7 @@ export default function MultiverseFlight() {
               isMobile={isMobile}
               isStacked={isStacked}
               mobileOffsetScale={mobileOffsetScale}
+              viewportWidth={viewportWidth}
               smoothScrollProgress={smoothScrollProgress}
               revealApproach={getRevealWindow(index).approach}
               revealStart={getRevealWindow(index).start}

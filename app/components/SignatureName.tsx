@@ -22,7 +22,7 @@ const HOLD_MS = 2100;
 // two signatures arguing. It is the chrome's own eyebrow treatment instead,
 // sized in `em` so it follows whatever size each caller asks the signature
 // for, with a floor that keeps it legible on the mobile entry card.
-export const SIGNATURE_TITLE = "Skyline Nomad";
+export const SIGNATURE_TITLE = "Stargazer";
 
 export default function SignatureName({
   text = "Umar Suhail",

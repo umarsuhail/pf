@@ -19,6 +19,7 @@
     "start:portfolio": "next start",
     "start:ats": "npm run start --workspace=@pf/ats-resume-studio",
     "lint": "eslint",
+    "test:card-fit": "node --test scripts/test-card-fit.mjs",
     "lint:ats": "npm run lint --workspace=@pf/ats-resume-studio"
   },
   "dependencies": {
