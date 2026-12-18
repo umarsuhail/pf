@@ -2,8 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 
-import { SOUNDTRACK_SRCS } from "../data/soundtrack";
-
 // What this browser already knows about the flight.
 //
 // Three facts, and they only matter in combination: how many times someone
@@ -30,7 +28,6 @@ const SESSION_COOKIE = "pf_session";
 const TRIED_COOKIE = "pf_autopilot_tried";
 const ENABLED_COOKIE = "pf_autoplay";
 const SKIP_INTRO_COOKIE = "pf_skip_intro";
-const TRACK_COOKIE = "pf_track";
 
 const YEAR_SECONDS = 60 * 60 * 24 * 365;
 
@@ -94,9 +91,6 @@ export function isAutoplayEnabled() {
   return readCookie(ENABLED_COOKIE) !== "0";
 }
 
-/** The selector's value when no particular track is pinned. */
-export const TRACK_RANDOM = "random";
-
 /**
  * Whether the tour opens straight into the flight rather than the narration.
  *
@@ -115,24 +109,6 @@ export function shouldSkipIntro() {
 
 export function setSkipIntro(skip: boolean) {
   writeCookie(SKIP_INTRO_COOKIE, skip ? "1" : "0", YEAR_SECONDS);
-  window.dispatchEvent(new CustomEvent(PREFERENCE_EVENT));
-}
-
-/**
- * The pinned track, or TRACK_RANDOM.
- *
- * Validated against the current list on every read: a cookie written when a
- * file existed outlives the file, and an unknown src would otherwise be set
- * as an audio source that 404s in silence.
- */
-export function getTrackChoice() {
-  const stored = readCookie(TRACK_COOKIE);
-  if (stored && SOUNDTRACK_SRCS.includes(stored)) return stored;
-  return TRACK_RANDOM;
-}
-
-export function setTrackChoice(choice: string) {
-  writeCookie(TRACK_COOKIE, choice, YEAR_SECONDS);
   window.dispatchEvent(new CustomEvent(PREFERENCE_EVENT));
 }
 
@@ -173,12 +149,4 @@ export function useAutoplayEnabled() {
 
 export function useSkipIntro() {
   return useSyncExternalStore(subscribePreference, shouldSkipIntro, () => false);
-}
-
-export function useTrackChoice() {
-  return useSyncExternalStore(
-    subscribePreference,
-    getTrackChoice,
-    () => TRACK_RANDOM,
-  );
 }

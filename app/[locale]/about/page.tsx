@@ -7,6 +7,7 @@ import { isLocale, localePath } from "../../i18n/config";
 import { messages } from "../../i18n/messages";
 import { aboutCopy } from "../../i18n/pages";
 import { jsonLdHtml, pageMetadata, PERSON_ID, SITE_URL } from "../../lib/seo";
+import { DirectContact } from "../../section-detail/DirectContact";
 import {
   OffFlightPage,
   PAGE_TITLE,
@@ -61,16 +62,17 @@ export default async function AboutPage({ params }: Props) {
           <h1 className={PAGE_TITLE}>{copy.title}</h1>
           <p className="detail-copy mt-6 max-w-[60ch] text-lg leading-relaxed">{copy.lead}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={localePath(locale, "/dashboards")} className={PRIMARY_ACTION}>
-              {copy.dashboardsLink}
+            <a href="/umar-suhail-resume-2026.pdf" download className={PRIMARY_ACTION}>
+              {messages[locale].home.downloadCv}
+            </a>
+            <Link href={localePath(locale, "/projects")} className={SECONDARY_ACTION}>
+              {messages[locale].home.viewWork}
             </Link>
             <Link href={localePath(locale, "/contact")} className={SECONDARY_ACTION}>
               {copy.contactLink}
             </Link>
-            <a href="/umar-suhail-resume-2026.pdf" download className={SECONDARY_ACTION}>
-              {messages[locale].home.downloadCv}
-            </a>
           </div>
+          <DirectContact locale={locale} />
         </div>
         <Image
           src={PORTRAIT.url}
@@ -82,6 +84,21 @@ export default async function AboutPage({ params }: Props) {
           className="detail-line aspect-[4/5] w-full max-w-md rounded-3xl border object-cover"
         />
       </header>
+
+      <section className="mt-20">
+        <h2 className={SECTION_TITLE}>{copy.skillsTitle}</h2>
+        <ul className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+          {copy.skills.map(({ title, body }) => (
+            <li key={title} className="detail-line border-t pt-5">
+              <h3 className="detail-ink text-lg font-semibold">{title}</h3>
+              <p className="detail-copy mt-2 max-w-[60ch] leading-relaxed">{body}</p>
+            </li>
+          ))}
+        </ul>
+        <Link href={localePath(locale, "/dashboards")} className={`${SECONDARY_ACTION} mt-8`}>
+          {copy.dashboardsLink}
+        </Link>
+      </section>
 
       <section className="mt-20">
         <h2 className={SECTION_TITLE}>{copy.storyTitle}</h2>
@@ -99,18 +116,6 @@ export default async function AboutPage({ params }: Props) {
             </li>
           ))}
         </ol>
-      </section>
-
-      <section className="mt-20">
-        <h2 className={SECTION_TITLE}>{copy.skillsTitle}</h2>
-        <div className="mt-8 grid gap-8 md:grid-cols-3 md:gap-12">
-          {copy.skills.map(({ title, body }) => (
-            <div key={title}>
-              <h3 className="detail-ink text-lg font-semibold">{title}</h3>
-              <p className="detail-copy mt-2 leading-relaxed">{body}</p>
-            </div>
-          ))}
-        </div>
       </section>
 
       <section className="mt-20">

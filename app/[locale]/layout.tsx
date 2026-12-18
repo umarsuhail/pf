@@ -99,7 +99,7 @@ const baseMetadata: Metadata = {
   metadataBase: new URL("https://umar.website"),
   title: {
     default: messages.en.metadata.title,
-    template: "%s | LOST IN SPACE",
+    template: "%s | SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
   },
   description: messages.en.metadata.description,
   keywords: [
@@ -116,12 +116,12 @@ const baseMetadata: Metadata = {
   ],
   authors: [{ name: "Umar Suhail", url: "https://umar.website" }],
   creator: "Umar Suhail",
-  applicationName: "LOST IN SPACE",
+  applicationName: "SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "LOST IN SPACE",
+    title: "SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
   },
   icons: {
     icon: [
@@ -139,7 +139,7 @@ const baseMetadata: Metadata = {
     title: messages.en.metadata.title,
     description: messages.en.metadata.description,
     url: "https://umar.website",
-    siteName: "LOST IN SPACE",
+    siteName: "SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
     locale: "en_US",
     type: "profile",
   },
@@ -166,7 +166,7 @@ export async function generateMetadata({
   const { title, description } = messages[locale].metadata;
   return {
     ...baseMetadata,
-    title: { default: title, template: "%s | LOST IN SPACE" },
+    title: { default: title, template: "%s | SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE" },
     description,
     alternates: {
       canonical: `/${locale}`,

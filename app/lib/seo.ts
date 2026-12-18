@@ -40,7 +40,7 @@ export function pageMetadata({
       title,
       description,
       url: `/${locale}${path}`,
-      siteName: "LOST IN SPACE",
+      siteName: "SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE",
       locale: ogLocales[locale],
       type: "website",
       images: [image],

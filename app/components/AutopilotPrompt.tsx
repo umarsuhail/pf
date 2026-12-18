@@ -3,15 +3,11 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 
-import { SOUNDTRACK_TRACKS } from "../data/soundtrack";
 import {
   setAutoplayEnabled,
   setSkipIntro,
-  setTrackChoice,
-  TRACK_RANDOM,
   useAutoplayEnabled,
   useSkipIntro,
-  useTrackChoice,
 } from "../lib/visit-history";
 import {
   BrushedGrain,
@@ -32,56 +28,6 @@ import {
 // props: they live in cookies, every control here is a cookie's own
 // checkbox, and routing them through CockpitTray would only add a copy that
 // can go stale.
-
-const CHIP =
-  "min-h-9 cursor-pointer rounded-full border px-3 text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors flex items-center";
-const CHIP_OFF =
-  "border-white/15 text-slate-300/80 hover:border-white/30 hover:text-sky-100";
-const CHIP_ON = "border-sky-300/50 bg-sky-400/20 text-sky-50";
-
-function TrackChoice() {
-  const choice = useTrackChoice();
-  const options = [
-    { value: TRACK_RANDOM, label: "Random" },
-    ...SOUNDTRACK_TRACKS.map((track) => ({
-      value: track.src,
-      label: track.title,
-    })),
-  ];
-
-  return (
-    <div>
-      <p className="text-[9px] font-semibold uppercase tracking-[0.3em] text-sky-200/55">
-        Soundtrack
-      </p>
-      {/* Random is a value in the same group rather than a checkbox beside
-          it: two controls could be left saying different things, and there
-          is no sensible reading of "random, and also this one". */}
-      <div
-        role="radiogroup"
-        aria-label="Soundtrack"
-        className="mt-2 flex flex-wrap gap-1.5"
-      >
-        {options.map((option) => {
-          const on = choice === option.value;
-          return (
-            <label key={option.value} className={`${CHIP} ${on ? CHIP_ON : CHIP_OFF}`}>
-              <input
-                type="radio"
-                name="autopilot-track"
-                value={option.value}
-                checked={on}
-                onChange={() => setTrackChoice(option.value)}
-                className="sr-only"
-              />
-              {option.label}
-            </label>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 export default function AutopilotPrompt({
   open,
@@ -173,9 +119,6 @@ export default function AutopilotPrompt({
                   </span>
                 </span>
               </label>
-
-              <TrackChoice />
-
               {/* Only for someone who has been here a few times *and* has
                   actually flown the tour. A first-time visitor has no
                   opinion to express yet, and offering to switch off a thing

@@ -21,10 +21,8 @@ import {
 import { toggleNavigatorUi, useNavigatorUi } from "../lib/navigator-ui";
 import { clearSoundtrackClock, setSoundtrackClock } from "../lib/soundtrack-clock";
 import {
-  getTrackChoice,
   shouldOfferAutoplayToggle,
   shouldSkipIntro,
-  TRACK_RANDOM,
 } from "../lib/visit-history";
 import AutopilotPrompt from "./AutopilotPrompt";
 import { ActivityIcon } from "./icons/activity";
@@ -243,18 +241,10 @@ export default function CockpitTray() {
 
   useEffect(() => () => cancelAnimationFrame(rampRef.current), []);
 
-  // Fisher-Yates over a copy. Pure random would repeat the same track
-  // back-to-back roughly one time in four at this list length; a bag that
-  // plays through everything before reshuffling never does.
+  // Fisher-Yates over a copy. The bag always plays both tracks before it is
+  // refilled, and the seam check prevents the last track of one bag from
+  // becoming the first track of the next.
   const takeNextTrack = useCallback(() => {
-    // A pinned track is pinned for the whole journey and every journey
-    // after it, so the bag is never consulted — drawing from it would mean
-    // the choice held for one pass and then quietly stopped holding.
-    const chosen = getTrackChoice();
-    if (chosen !== TRACK_RANDOM) {
-      lastTrackRef.current = chosen;
-      return chosen;
-    }
     if (!trackBagRef.current.length) {
       const bag = [...MAIN_TRACKS];
       for (let i = bag.length - 1; i > 0; i--) {
@@ -279,7 +269,6 @@ export default function CockpitTray() {
     // Peek at the bag without consuming it. An empty bag means the next
     // journey will refill and reshuffle, and which track wins is not decided
     // yet — nothing to warm, and the switch is rare enough to afford a load.
-    if (getTrackChoice() !== TRACK_RANDOM) return;
     const upcoming = trackBagRef.current[trackBagRef.current.length - 1];
     if (!upcoming || preloader.src.endsWith(upcoming)) return;
     preloader.src = upcoming;
@@ -444,23 +433,6 @@ export default function CockpitTray() {
     playNextSpanRef.current = playNextSpan;
   });
 
-  const skipIntro = useCallback(() => {
-    const narration = narrationRef.current;
-    if (narration) {
-      narration.pause();
-      narration.currentTime = 0;
-    }
-    spanIndexRef.current = NARRATION_SPANS.length;
-    levelsRef.current = { intro: 0, main: TARGET_VOLUME };
-    handOverToMain();
-  }, [handOverToMain]);
-
-  useEffect(() => {
-    const onSkip = () => skipIntro();
-    window.addEventListener("flight-skip-intro", onSkip);
-    return () => window.removeEventListener("flight-skip-intro", onSkip);
-  }, [skipIntro]);
-
   const onNarrationEnded = useCallback(() => {
     spanIndexRef.current += 1;
     if (spanIndexRef.current >= NARRATION_SPANS.length) {
@@ -544,13 +516,20 @@ export default function CockpitTray() {
       .catch(() => {});
   }, [runRamp, track]);
 
-  const toggleMute = () => {
+  const toggleMute = useCallback(() => {
     const next = !isMuted;
     setIsMuted(next);
     if (narrationRef.current) narrationRef.current.muted = next;
     if (mainRef.current) mainRef.current.muted = next;
-    window.dispatchEvent(new CustomEvent("flight-sound-mute", { detail: { muted: next } }));
-  };
+    window.dispatchEvent(
+      new CustomEvent("flight-sound-mute", { detail: { muted: next } }),
+    );
+  }, [isMuted]);
+
+  useEffect(() => {
+    window.addEventListener("flight-sound-toggle", toggleMute);
+    return () => window.removeEventListener("flight-sound-toggle", toggleMute);
+  }, [toggleMute]);
 
   const wentFullscreenRef = useRef(false);
 

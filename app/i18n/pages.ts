@@ -166,12 +166,12 @@ const enDashboards: DashboardsCopy = {
 };
 
 const enAbout: AboutCopy = {
-  metaTitle: "About Umar Suhail, Dashboard and Web App Developer in Abu Dhabi",
+  metaTitle: "Umar Suhail | Senior Frontend Engineer in Abu Dhabi, UAE",
   metaDescription:
-    "Umar Suhail is a developer from Thrissur, Kerala, based in Abu Dhabi. 7+ years of web applications, from IoT sensor dashboards to multi-tenant biometric monitoring.",
-  title: "I'm Umar. I turn business data into dashboards people can use.",
+    "Abu Dhabi-based senior frontend engineer specialising in React, Next.js, TypeScript, accessible design systems and real-time enterprise dashboards.",
+  title: "Senior Frontend Engineer in Abu Dhabi",
   lead:
-    "I'm a software developer from Thrissur, Kerala, living in Abu Dhabi. I've been building web applications for more than seven years, and dashboards have been there from the start: sensor readings in my first job, biometric transactions today.",
+    "I'm Umar Suhail. I build and lead frontend work on enterprise web apps with React, Next.js and TypeScript. I'm open to senior and lead frontend roles in the UAE, and to dashboard project enquiries.",
   portraitAlt: "Portrait of Umar Suhail",
   dashboardsLink: "Need a dashboard?",
   contactLink: "Get in touch",
@@ -198,19 +198,23 @@ const enAbout: AboutCopy = {
       body: "I work on biometric platforms and the dashboards that monitor them, including one that serves 50+ tenants from a single application.",
     },
   ],
-  skillsTitle: "What I bring to a project",
+  skillsTitle: "What I bring to your team",
   skills: [
     {
-      title: "Frontend",
-      body: "My deepest skill. React, Next.js and TypeScript, with attention to speed and accessibility.",
+      title: "Frontend architecture and design systems",
+      body: "I build reusable React components and design tokens, and turn Figma designs into accessible interfaces. At EFR, code splitting and lazy loading helped reduce the initial bundle size by over 30%.",
     },
     {
-      title: "Backend",
-      body: "APIs and data storage with Node.js and MongoDB, so a dashboard can arrive as one working product.",
+      title: "Live dashboards and identity workflows",
+      body: "At Emirates Face Recognition in Abu Dhabi, I work on biometric monitoring for 50+ tenants in one application. My dashboard work includes live data, role-based access, tenant data isolation and identity verification (KYC).",
     },
     {
-      title: "Design",
-      body: "I design in Figma before I build, and I'm a certified graphic designer.",
+      title: "Legacy migrations and API integration",
+      body: "I led the move from Angular to Next.js and TypeScript for a transaction and revenue dashboard. I integrate REST APIs and can build Node.js endpoints for tasks such as report exports.",
+    },
+    {
+      title: "Technical leadership and testing",
+      body: "At Epixel, I led a frontend team of 5+ engineers, reviewed code, mentored developers and introduced automated checks in Jenkins. I use Jest and React Testing Library for unit and integration tests.",
     },
   ],
   personalTitle: "Away from work",
@@ -317,12 +321,12 @@ const deDashboards: DashboardsCopy = {
 };
 
 const deAbout: AboutCopy = {
-  metaTitle: "Über Umar Suhail, Entwickler für Dashboards und Web-Apps in Abu Dhabi",
+  metaTitle: "Umar Suhail | Senior Frontend Engineer in Abu Dhabi, VAE",
   metaDescription:
-    "Umar Suhail ist Entwickler aus Thrissur, Kerala, und lebt in Abu Dhabi. Über 7 Jahre Webanwendungen, von IoT-Sensor-Dashboards bis zu mandantenfähigem Biometrie-Monitoring.",
-  title: "Ich bin Umar. Ich mache aus Geschäftsdaten Dashboards, mit denen man arbeiten kann.",
+    "Senior Frontend Engineer in Abu Dhabi mit Schwerpunkt auf React, Next.js, TypeScript, barrierefreien Designsystemen und Echtzeit-Dashboards für Unternehmen.",
+  title: "Senior Frontend Engineer in Abu Dhabi",
   lead:
-    "Ich bin Softwareentwickler aus Thrissur, Kerala, und lebe in Abu Dhabi. Seit mehr als sieben Jahren entwickle ich Webanwendungen, und Dashboards waren von Anfang an dabei: Sensordaten im ersten Job, biometrische Transaktionen heute.",
+    "Ich bin Umar Suhail. Ich entwickle und leite Frontend-Projekte für Unternehmensanwendungen mit React, Next.js und TypeScript. Ich bin offen für Senior- und Lead-Frontend-Stellen in den VAE sowie für Dashboard-Projekte.",
   portraitAlt: "Porträt von Umar Suhail",
   dashboardsLink: "Du brauchst ein Dashboard?",
   contactLink: "Kontakt aufnehmen",
@@ -349,19 +353,23 @@ const deAbout: AboutCopy = {
       body: "Ich arbeite an biometrischen Plattformen und den Dashboards, die sie überwachen. Eines davon bedient mehr als 50 Mandanten in einer einzigen Anwendung.",
     },
   ],
-  skillsTitle: "Was ich in ein Projekt einbringe",
+  skillsTitle: "Was ich in dein Team einbringe",
   skills: [
     {
-      title: "Frontend",
-      body: "Meine größte Stärke. React, Next.js und TypeScript, mit Blick auf Geschwindigkeit und Barrierefreiheit.",
+      title: "Frontend-Architektur und Designsysteme",
+      body: "Ich entwickle wiederverwendbare React-Komponenten und Design-Tokens und setze Figma-Entwürfe barrierefrei um. Bei EFR haben Code-Splitting und Lazy Loading dazu beigetragen, das initiale Bundle um mehr als 30 % zu verkleinern.",
     },
     {
-      title: "Backend",
-      body: "APIs und Datenspeicherung mit Node.js und MongoDB, damit ein Dashboard als ein fertiges Produkt ankommt.",
+      title: "Echtzeit-Dashboards und Identitätsprüfung",
+      body: "Bei Emirates Face Recognition in Abu Dhabi arbeite ich an einer Anwendung, die biometrische Vorgänge für mehr als 50 Mandanten überwacht. Dazu gehören Live-Daten, rollenbasierter Zugriff, getrennte Mandantendaten und Identitätsprüfung (KYC).",
     },
     {
-      title: "Design",
-      body: "Ich gestalte in Figma, bevor ich baue, und bin zertifizierter Grafikdesigner.",
+      title: "Migration und API-Anbindung",
+      body: "Ich habe die Migration eines Transaktions- und Umsatz-Dashboards von Angular zu Next.js und TypeScript geleitet. Ich binde REST-APIs an und entwickle bei Bedarf Node.js-Endpunkte, etwa für Berichtsexporte.",
+    },
+    {
+      title: "Technische Leitung und Tests",
+      body: "Bei Epixel habe ich ein Frontend-Team mit mindestens fünf Entwicklern geleitet, Code-Reviews durchgeführt, Entwickler betreut und automatisierte Prüfungen mit Jenkins eingeführt. Für Unit- und Integrationstests nutze ich Jest und React Testing Library.",
     },
   ],
   personalTitle: "Neben der Arbeit",
@@ -468,12 +476,12 @@ const arDashboards: DashboardsCopy = {
 };
 
 const arAbout: AboutCopy = {
-  metaTitle: "عن عمر سهيل، مطوّر لوحات معلومات وتطبيقات ويب في أبوظبي",
+  metaTitle: "عمر سهيل | مهندس واجهات أمامية أول في أبوظبي، الإمارات",
   metaDescription:
-    "عمر سهيل مطوّر من ثريسور في كيرالا ويقيم في أبوظبي. أكثر من 7 سنوات في تطبيقات الويب، من لوحات مستشعرات إنترنت الأشياء إلى المراقبة الحيوية متعددة المستأجرين.",
-  title: "أنا عمر. أحوّل بيانات الأعمال إلى لوحات معلومات سهلة الاستخدام.",
+    "مهندس واجهات أمامية أول في أبوظبي، متخصص في React وNext.js وTypeScript وأنظمة التصميم المراعية لإمكانية الوصول ولوحات المراقبة اللحظية للمؤسسات.",
+  title: "مهندس واجهات أمامية أول في أبوظبي",
   lead:
-    "أنا مطوّر برمجيات من ثريسور في كيرالا وأعيش في أبوظبي. أبني تطبيقات الويب منذ أكثر من سبع سنوات، وكانت لوحات المعلومات حاضرة منذ البداية: قراءات المستشعرات في وظيفتي الأولى، والمعاملات الحيوية اليوم.",
+    "أنا عمر سهيل. أطور واجهات تطبيقات الويب للمؤسسات وأقود العمل عليها باستخدام React وNext.js وTypeScript. أرحّب بفرص العمل مهندسَ واجهات أول أو قائدَ فريق واجهات في الإمارات، وباستفسارات مشاريع لوحات المعلومات.",
   portraitAlt: "صورة عمر سهيل",
   dashboardsLink: "هل تحتاج إلى لوحة معلومات؟",
   contactLink: "تواصل معي",
@@ -500,19 +508,23 @@ const arAbout: AboutCopy = {
       body: "أعمل على المنصات الحيوية ولوحات المعلومات التي تراقبها، ومنها لوحة تخدم أكثر من 50 مستأجراً من تطبيق واحد.",
     },
   ],
-  skillsTitle: "ما الذي أقدمه للمشروع",
+  skillsTitle: "ما الذي أقدمه لفريقك",
   skills: [
     {
-      title: "الواجهة الأمامية",
-      body: "أقوى مهاراتي. React وNext.js وTypeScript، مع اهتمام بالسرعة وسهولة الوصول.",
+      title: "هندسة الواجهات وأنظمة التصميم",
+      body: "أبني مكونات React قابلة لإعادة الاستخدام ورموز تصميم موحّدة، وأحوّل تصاميم Figma إلى واجهات تراعي إمكانية الوصول. ساهم تقسيم الشيفرة والتحميل عند الحاجة في خفض حجم الحزمة الأولية بأكثر من 30٪ في EFR.",
     },
     {
-      title: "الخلفية",
-      body: "واجهات API وتخزين البيانات باستخدام Node.js وMongoDB، لتصلك اللوحة منتجاً واحداً متكاملاً.",
+      title: "لوحات المراقبة اللحظية والتحقق من الهوية",
+      body: "في Emirates Face Recognition بأبوظبي، أعمل على تطبيق واحد لمراقبة المعاملات الحيوية يخدم أكثر من 50 جهة. تشمل أعمالي البيانات اللحظية، والصلاحيات حسب الدور، وفصل بيانات الجهات، والتحقق من الهوية (KYC).",
     },
     {
-      title: "التصميم",
-      body: "أصمم في Figma قبل أن أبدأ البناء، وأحمل شهادة في التصميم الجرافيكي.",
+      title: "تحديث الأنظمة القديمة وربط واجهات API",
+      body: "قدت نقل لوحة للمعاملات والإيرادات من Angular إلى Next.js وTypeScript. أربط واجهات REST وأطوّر نقاط اتصال باستخدام Node.js لمهام مثل تصدير التقارير.",
+    },
+    {
+      title: "القيادة التقنية والاختبارات",
+      body: "في Epixel قدت فريق واجهات يضم خمسة مهندسين على الأقل، وراجعت الشيفرة ووجّهت المطورين وأضفت فحوصات آلية باستخدام Jenkins. أستخدم Jest وReact Testing Library لاختبارات الوحدات والتكامل.",
     },
   ],
   personalTitle: "خارج العمل",

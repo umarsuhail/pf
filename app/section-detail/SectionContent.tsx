@@ -24,6 +24,7 @@ import NarratedText from "../components/NarratedText";
 import HandwritingText from "../components/TypoGraphyHand";
 import { ProjectMissionLog } from "./ProjectMissionLog";
 import { SkillsShowcase } from "./SkillsShowcase";
+import { DirectContact } from "./DirectContact";
 import { useLocale } from "../i18n/LocaleProvider";
 
 const RESUME_PDF_URL = "/umar-suhail-resume-2026.pdf";
@@ -93,6 +94,7 @@ export function SectionContent({
   next: FlightCard;
 }) {
   const {
+    locale,
     messages,
     cards: allCards,
     contactMethods,
@@ -196,6 +198,7 @@ export function SectionContent({
                     {messages.flight.needDashboard}
                   </Link>
                 </div>
+                <DirectContact locale={locale} />
               </div>
 
               <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
@@ -346,7 +349,7 @@ export function SectionContent({
                       {label}
                     </p>
                     <p className="detail-ink mt-1 break-words text-sm leading-relaxed">
-                      {value}
+                      <bdi>{value}</bdi>
                     </p>
                   </a>
                 ))}

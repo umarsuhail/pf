@@ -44,7 +44,7 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${card.title} | LOST IN SPACE`,
+      title: `${card.title} | SpaceShip - ft Umar Suhail, Senior frontend/ui engineer. 8 YOE engineer. 8 YOE`,
       description: card.description,
       type: "article",
       ...(card.image && { images: [{ url: card.image }] }),

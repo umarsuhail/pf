@@ -7,6 +7,7 @@ import CallbackForm from "../../components/CallbackForm";
 import { isLocale, localePath } from "../../i18n/config";
 import { dashboardsCopy, PROJECT_WHATSAPP_URL } from "../../i18n/pages";
 import { jsonLdHtml, pageMetadata, PERSON_ID, SITE_URL } from "../../lib/seo";
+import { DirectContact } from "../../section-detail/DirectContact";
 import {
   OffFlightPage,
   PAGE_TITLE,
@@ -93,6 +94,7 @@ export default async function DashboardsPage({ params }: Props) {
               {copy.whatsapp}
             </a>
           </div>
+          <DirectContact locale={locale} />
         </div>
         <Image
           src={IMAGE.url}

@@ -58,7 +58,7 @@ const en = {
     role: "Lead Frontend Engineer",
     experience: "7+ Years Experience",
     intro:
-      "I build modern, scalable, and high-performance web applications with a strong focus on clean UI, great user experience, and solving real-world problems through code.",
+      "I'm based in Abu Dhabi. I lead frontend development for enterprise web apps with React, Next.js and TypeScript, from accessible design systems to real-time biometric and operations dashboards.",
     viewWork: "View My Work",
     downloadCv: "Download CV",
     whatIDo: "What I Do",
@@ -109,9 +109,9 @@ const en = {
     failed: "Unable to submit request.",
   },
   metadata: {
-    title: "Umar Suhail | Dashboard and Web App Developer, Abu Dhabi",
+    title: "Umar Suhail | Frontend Engineer & Dashboard Developer, Abu Dhabi",
     description:
-      "Umar Suhail builds dashboards and web applications, frontend and backend, with React, Next.js, TypeScript and Node.js. 7+ years of experience, based in Abu Dhabi, UAE.",
+      "Senior frontend engineer in Abu Dhabi, UAE. React, Next.js and TypeScript for accessible web apps, design systems and enterprise dashboards.",
   },
 } as const;
 
@@ -158,7 +158,7 @@ const de: Messages = {
     greeting: "Hallo, ich bin",
     role: "Lead Frontend Engineer",
     experience: "7+ Jahre Erfahrung",
-    intro: "Ich entwickle moderne, skalierbare und leistungsstarke Webanwendungen – mit klarem UI, hervorragender Nutzererfahrung und Lösungen für reale Probleme.",
+    intro: "Ich lebe in Abu Dhabi und leite die Frontend-Entwicklung für Unternehmensanwendungen mit React, Next.js und TypeScript. Dazu gehören barrierefreie Designsysteme sowie Echtzeit-Dashboards für biometrische Anwendungen und Betriebsabläufe.",
     viewWork: "Meine Arbeit ansehen",
     downloadCv: "Lebenslauf herunterladen",
     whatIDo: "Was ich mache",
@@ -169,7 +169,7 @@ const de: Messages = {
   skills: { everything: "Alles", filter: "Kenntnisse nach Disziplin filtern", layover: "Zwischenstopp: Kenntnisse", tools: "Werkzeuge, mit denen ich ausliefere", frontend: "Frontend-Entwicklung", design: "UI/UX-Design", backend: "Backend und Werkzeuge", expert: "Experte", intermediate: "Fortgeschritten" },
   experience: { timeline: "Beruflicher Werdegang", workedOn: "Projekte", started: "Beginn" },
   contact: { callback: "Rückruf anfordern", name: "Dein Name", phone: "Telefonnummer", email: "E-Mail (optional)", time: "Bevorzugte Uhrzeit (optional)", message: "Worüber möchtest du sprechen? (optional)", required: "Bitte gib deinen Namen und deine Telefonnummer ein.", sending: "Wird gesendet...", success: "Anfrage gesendet — Umar meldet sich in Kürze.", failed: "Die Anfrage konnte nicht gesendet werden." },
-  metadata: { title: "Umar Suhail | Entwickler für Dashboards und Web-Apps, Abu Dhabi", description: "Umar Suhail entwickelt Dashboards und Webanwendungen, Frontend und Backend, mit React, Next.js, TypeScript und Node.js. Über 7 Jahre Erfahrung, Standort Abu Dhabi." },
+  metadata: { title: "Umar Suhail | Frontend Engineer und Dashboard-Entwickler, Abu Dhabi", description: "Senior Frontend Engineer in Abu Dhabi, VAE. React, Next.js und TypeScript für barrierefreie Webanwendungen, Designsysteme und Unternehmens-Dashboards." },
 };
 
 const ar: Messages = {
@@ -195,7 +195,7 @@ const ar: Messages = {
     greeting: "مرحباً، أنا",
     role: "مهندس واجهات أمامية أول",
     experience: "أكثر من 7 سنوات من الخبرة",
-    intro: "أبني تطبيقات ويب حديثة وقابلة للتوسع وعالية الأداء، مع تركيز قوي على الواجهات الواضحة وتجربة المستخدم الممتازة وحل المشكلات الواقعية بالبرمجة.",
+    intro: "أقيم في أبوظبي وأقود تطوير واجهات تطبيقات الويب للمؤسسات باستخدام React وNext.js وTypeScript، من أنظمة التصميم المراعية لإمكانية الوصول إلى لوحات المراقبة اللحظية للمعاملات الحيوية والعمليات.",
     viewWork: "شاهد أعمالي",
     downloadCv: "تنزيل السيرة الذاتية",
     whatIDo: "ما الذي أقدمه",
@@ -206,7 +206,7 @@ const ar: Messages = {
   skills: { everything: "الكل", filter: "تصفية المهارات حسب التخصص", layover: "محطة المهارات", tools: "أدوات أستخدمها لإنجاز المنتجات", frontend: "تطوير الواجهات الأمامية", design: "تصميم UI/UX", backend: "الخلفية والأدوات", expert: "خبير", intermediate: "متوسط" },
   experience: { timeline: "المسار المهني", workedOn: "عملت على", started: "بدأت في" },
   contact: { callback: "طلب معاودة الاتصال", name: "اسمك", phone: "رقم الهاتف", email: "البريد الإلكتروني (اختياري)", time: "الوقت المفضل (اختياري)", message: "ما الذي تود مناقشته؟ (اختياري)", required: "يرجى إدخال اسمك ورقم هاتفك.", sending: "جارٍ الإرسال...", success: "تم إرسال الطلب — سيتواصل معك عمر قريباً.", failed: "تعذر إرسال الطلب." },
-  metadata: { title: "عمر سهيل | مطوّر لوحات معلومات وتطبيقات ويب، أبوظبي", description: "يبني عمر سهيل لوحات المعلومات وتطبيقات الويب، الواجهة والخلفية، باستخدام React وNext.js وTypeScript وNode.js. أكثر من 7 سنوات من الخبرة في أبوظبي." },
+  metadata: { title: "عمر سهيل | مهندس واجهات أمامية ومطوّر لوحات معلومات، أبوظبي", description: "مهندس واجهات أمامية أول في أبوظبي، الإمارات. أستخدم React وNext.js وTypeScript لبناء تطبيقات ويب تراعي إمكانية الوصول وأنظمة تصميم ولوحات معلومات للمؤسسات." },
 };
 
 export const messages: Record<Locale, Messages> = { en, de, ar };

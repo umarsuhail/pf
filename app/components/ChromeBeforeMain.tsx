@@ -13,7 +13,7 @@ const AutopilotStartToast = dynamic(() => import("./AutopilotStartToast"), {
 });
 const ScrollDial = dynamic(() => import("./ScrollDial"), { ssr: false });
 const RouteMap = dynamic(() => import("./RouteMap"), { ssr: false });
-const SkipIntroPrompt = dynamic(() => import("./SkipIntroPrompt"), { ssr: false });
+const SoundPrompt = dynamic(() => import("./SoundPrompt"), { ssr: false });
 
 export default function ChromeBeforeMain() {
   // One navigator at a time. Both write the same navigation events, so the
@@ -27,7 +27,7 @@ export default function ChromeBeforeMain() {
       <ScrollSound />
       <CockpitTray />
       <AutopilotStartToast />
-      <SkipIntroPrompt />
+      <SoundPrompt />
       <LanguageSwitcher />
       {navigatorUi === "cylinder" ? <RouteMap /> : <ScrollDial />}
     </>

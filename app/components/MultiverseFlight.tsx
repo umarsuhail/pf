@@ -807,6 +807,16 @@ function BillboardCard({
                   {messages.flight[offFlightLink.label]}
                 </Link>
               )}
+              {card.id === "home" && (
+                <Link
+                  href={localizedHref("/contact")}
+                  className={`flight-card-accent inline-flex min-h-11 items-center font-semibold underline underline-offset-4 ${
+                    isMobile ? "text-xs" : "text-sm"
+                  }`}
+                >
+                  {messages.sections.contact}
+                </Link>
+              )}
             </div>
           ) : null}
         </motion.div>
@@ -1378,7 +1388,6 @@ export default function MultiverseFlight() {
             // The narrated Home beat is the story on a first visit and a
             // toll on a fourth. Past a couple of visits the tour opens on
             // Home and flies straight on rather than holding for the voice
-            // — which is what SkipIntroPrompt offers by hand, taken
             // automatically for someone who has demonstrably heard it.
             waitForNarration: !shouldSkipIntro(),
           });
