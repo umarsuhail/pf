@@ -151,6 +151,14 @@ edge:
 
 > Loading his world. thanks for visiting.
 
+While the mark assembles, it has the main thread to itself.
+`app/lib/loader-phase.ts` publishes the loader's phases (assembling, formed,
+shattering, done). Until the mark has formed, the flight behind the opaque sky
+is not painted (`data-loader-covering`, in `globals.css`), and the starfield,
+the cockpit chrome and HoloChat are not built. They start in the formed hold,
+where the mark is holding still. Anything new that does start-up work behind
+the loader should wait for `useLoaderPhaseAtLeast("formed")` as well.
+
 The flight closes the same loop from the other end. The closing mark forms
 out of the stars on screen (`gatherFromStars` on its ParticleLogo, the
 `starfield-gather` event): the field hides them and the mark's particles

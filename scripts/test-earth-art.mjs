@@ -103,3 +103,22 @@ test("outside the planet the canvas is clear", () => {
     assert.equal(art.alpha(x, y), 0, `corner ${x},${y}`);
   }
 });
+
+// The page serves the WebP copy, not the PNG. A WebP with alpha starts with
+// a VP8X chunk whose header holds the canvas size and an alpha flag, which
+// is enough to tell a re-encode of this file from one of the old 800px cut.
+function readWebpCanvas(path) {
+  const data = readFileSync(path);
+  assert.equal(data.toString("ascii", 0, 4), "RIFF");
+  assert.equal(data.toString("ascii", 8, 12), "WEBP");
+  assert.equal(data.toString("ascii", 12, 16), "VP8X", "extended WebP");
+  const flags = data[20];
+  const width = 1 + data.readUIntLE(24, 3);
+  const height = 1 + data.readUIntLE(27, 3);
+  return { width, height, alpha: (flags & 0x10) !== 0 };
+}
+
+test("the served WebP is the same padded canvas, with alpha", () => {
+  const webp = readWebpCanvas(new URL("../public/space/earth2.webp", import.meta.url));
+  assert.deepEqual(webp, { width: 960, height: 960, alpha: true });
+});
