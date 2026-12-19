@@ -39,8 +39,37 @@ Both models receive the same passages and grounding instructions. Prior chat
 messages are conversation context, not trusted facts. Source links show retrieved
 reference passages, not guaranteed claim-by-claim citations. Each provider has a
 10-second timeout and no automatic retries. Failures and empty/truncated replies
-advance to the next provider. Logs omit raw provider errors and credentials.
+advance to the next provider. Each failure is logged with its provider, model,
+HTTP status and a shortened error message (never the key or the request), and a
+deploy with no provider key logs that by name.
 
 
 Run `node scripts/test-rag.mjs` for retrieval, route validation, and mocked
 provider failover checks. Real Groq responses require a configured account key.
+
+## When every reply says "Live answers are offline right now"
+
+That line is the retrieval-only fallback: no provider answered. Check, in order:
+
+1. `GET /api/chat` returns `{"ai": false}` → the deployment has neither
+   `GEMINI_API_KEY` nor `GROQ_API_KEY`. Add one in the host's environment
+   settings (Production) and redeploy; env changes do not reach a running build.
+2. `{"ai": true}` but replies still fall back → read the function logs for
+   `Chat gemini (...)`. HTTP 400/403 is a bad or revoked key, 404 a retired
+   model (`GEMINI_MODEL`), 429 a quota.
+
+The panel shows "Résumé mode" in its header while `ai` is false.
+
+## Voice input
+
+The mic in the panel transcribes speech into the input box with Gemini
+Transcribe Live 1 (`gemini-transcribe-live-1`, override with
+`GEMINI_TRANSCRIBE_MODEL`). The browser streams 16 kHz PCM
+(`public/audio/pcm16-worklet.js`) over the Live API WebSocket using a
+single-use ephemeral token from `POST /api/transcribe-token`, which is locked to
+that model and config and expires in minutes. The API key stays on the server.
+The visitor reviews the text and sends it; transcription never sends a message
+by itself. The route only answers same-origin requests and allows six tokens a
+minute per IP per instance. The mic is hidden when `GET /api/chat` reports
+`voiceInput: false` or the browser lacks microphone/AudioWorklet support.
+

@@ -1,6 +1,6 @@
-import { NextResponse } from 'next/server';
+import { connection, NextResponse } from 'next/server';
 import { contextFor, offlineAnswer, retrieve } from '../../lib/rag';
-import { generateWithFallback, type ChatTurn } from '../../lib/chat-providers';
+import { configuredProviders, generateWithFallback, geminiKey, type ChatTurn } from '../../lib/chat-providers';
 
 export const maxDuration = 30;
 const MAX_INPUT_CHARS = 500;
@@ -14,6 +14,22 @@ const INJECTION_PATTERNS = [
   /you\s+are\s+now|act\s+as|pretend\s+to\s+be|role[\s-]?play|developer\s+mode|jailbreak|\bDAN\b/i,
 ];
 const isInjection = (text: string) => INJECTION_PATTERNS.some(pattern => pattern.test(text));
+
+// What the panel can offer, asked once when it opens. Names no key and no
+// model: only whether live replies and voice input are switched on, so the
+// panel can say "answering from the resume" up front instead of every reply
+// looking broken, and hide the microphone when there is nothing behind it.
+//
+// `connection()` keeps it a request-time answer. With Cache Components on, a
+// GET that touches nothing runtime is prerendered at build, which would freeze
+// "no key" into the deploy even after the key is added.
+export async function GET() {
+  await connection();
+  return NextResponse.json(
+    { ai: configuredProviders().length > 0, voiceInput: Boolean(geminiKey()) },
+    { headers: { 'Cache-Control': 'no-store' } },
+  );
+}
 
 export async function POST(req: Request) {
   const reader = req.body?.getReader();

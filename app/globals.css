@@ -942,52 +942,85 @@ html {
   }
 }
 
-.vega-panel-grid {
-  background-image:
-    linear-gradient(rgba(103, 232, 249, 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(103, 232, 249, 0.025) 1px, transparent 1px);
-  background-size: 28px 28px;
-  mask-image: linear-gradient(180deg, black, transparent 88%);
+/* VEGA — the assistant panel. Every colour comes from the flight's theme
+   tokens, so the panel follows FLIGHT, NIGHT and DAY instead of carrying a
+   fixed cyan of its own. */
+.vega-panel {
+  background: color-mix(in srgb, var(--flight-surface-solid) 98%, transparent);
+  border: 1px solid var(--flight-line);
+  box-shadow:
+    0 30px 90px rgba(0, 3, 14, 0.55),
+    0 0 0 1px color-mix(in srgb, var(--flight-accent) 6%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  color: var(--flight-ink);
+  font-family: var(--mission-body);
 }
 
-@keyframes vegaScan {
-  0% {
-    opacity: 0;
-    transform: translateY(28px);
+.vega-panel-glow {
+  background:
+    radial-gradient(120% 60% at 0% 0%, color-mix(in srgb, var(--flight-accent) 14%, transparent), transparent 60%),
+    radial-gradient(90% 50% at 100% 100%, color-mix(in srgb, var(--flight-positive) 8%, transparent), transparent 65%);
+}
+
+.vega-orb {
+  color: var(--flight-accent);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--flight-accent) 30%, transparent), color-mix(in srgb, var(--flight-accent) 8%, transparent) 70%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--flight-accent) 35%, transparent), 0 0 24px color-mix(in srgb, var(--flight-accent) 18%, transparent);
+}
+
+.vega-dot {
+  background: var(--flight-accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--flight-accent) 70%, transparent);
+}
+
+.vega-user-bubble {
+  color: var(--flight-ink);
+  background: color-mix(in srgb, var(--flight-accent) 16%, var(--flight-surface-raised));
+  border: 1px solid color-mix(in srgb, var(--flight-accent) 26%, transparent);
+}
+
+.vega-cta {
+  color: var(--flight-on-accent);
+  background: var(--flight-accent);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--flight-accent) 28%, transparent);
+}
+
+.vega-cta:hover {
+  filter: brightness(1.08);
+}
+
+.vega-composer {
+  background: var(--flight-control);
+  border: 1px solid var(--flight-line);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.vega-composer:focus-within,
+.vega-composer-listening {
+  border-color: color-mix(in srgb, var(--flight-accent) 60%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--flight-accent) 14%, transparent);
+}
+
+/* The mic while it is live. The ring's size follows the voice (--vega-level,
+   0..1, set every ~100 ms), so the visitor can see they are being heard. */
+.vega-mic-live {
+  background: var(--flight-accent);
+}
+
+.vega-mic-ring {
+  box-shadow: 0 0 0 calc(2px + var(--vega-level, 0) * 9px) color-mix(in srgb, var(--flight-accent) 30%, transparent);
+  transition: box-shadow 110ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vega-mic-ring {
+    transition: none;
   }
-
-  12%,
-  82% {
-    opacity: 0.28;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translateY(560px);
-  }
-}
-
-.vega-scanline {
-  top: 0;
-  animation: vegaScan 9s linear infinite;
-}
-
-@keyframes vegaOrbit {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.vega-orbit-ring {
-  animation: vegaOrbit 18s linear infinite;
-}
-
-.vega-dormant :is(.vega-scanline, .vega-orbit-ring) {
-  animation-play-state: paused;
 }
 
 .vega-scrollbar {
-  scrollbar-color: rgba(103, 232, 249, 0.35) transparent;
+  scrollbar-color: color-mix(in srgb, var(--flight-accent) 40%, transparent) transparent;
   scrollbar-width: thin;
 }
 
@@ -1001,65 +1034,7 @@ html {
 
 .vega-scrollbar::-webkit-scrollbar-thumb {
   border-radius: 999px;
-  background: linear-gradient(rgba(103, 232, 249, 0.5), rgba(129, 140, 248, 0.35));
-}
-
-@keyframes spacetimeFlow {
-  to {
-    stroke-dashoffset: -84;
-  }
-}
-
-@keyframes spacetimeBreathe {
-  0%,
-  100% {
-    opacity: 0.62;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes spacetimePulse {
-  0%,
-  100% {
-    transform: scale(0.82);
-    opacity: 0.62;
-  }
-
-  50% {
-    transform: scale(1.16);
-    opacity: 1;
-  }
-}
-
-.spacetime-field-active .spacetime-worldline {
-  animation: spacetimeFlow 7s linear infinite;
-}
-
-.spacetime-field-active .spacetime-grid {
-  animation: spacetimeBreathe 8s ease-in-out infinite;
-}
-
-.spacetime-field-active .spacetime-pulse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: spacetimePulse 4.8s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vega-scanline,
-  .vega-orbit-ring,
-  .spacetime-worldline,
-  .spacetime-grid,
-  .spacetime-pulse {
-    animation: none;
-  }
-
-  .vega-scanline {
-    display: none;
-  }
+  background: color-mix(in srgb, var(--flight-accent) 45%, transparent);
 }
 
 @keyframes ambientShootingStarPass {
