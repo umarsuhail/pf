@@ -79,5 +79,14 @@ export function contextFor(passages: Passage[]): string {
 
 export function offlineAnswer(passages: Passage[]): string {
   if (!passages.length) return "I couldn't find that information in Umar's portfolio or resume. Try asking about his skills, projects, experience, education, or contact details.";
-  return `AI replies are currently unavailable. Here are relevant excerpts from Umar's portfolio and resume:\n\n${passages.slice(0, 2).map(p => `${p.title}: ${p.text}`).join('\n\n')}`;
+  // Trimmed at a sentence: a whole passage is several hundred words, which in
+  // a chat bubble reads as a wall, not an answer. The source chips under the
+  // reply link to the full text.
+  const excerpt = (text: string) => {
+    if (text.length <= 320) return text;
+    const cut = text.slice(0, 320);
+    const end = cut.lastIndexOf('. ');
+    return end > 120 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
+  };
+  return `Live answers are offline right now, so here is what Umar's portfolio and resume say:\n\n${passages.slice(0, 2).map(p => `${p.title}: ${excerpt(p.text)}`).join('\n\n')}`;
 }

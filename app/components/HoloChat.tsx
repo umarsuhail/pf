@@ -1,63 +1,169 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { motion } from "framer-motion";
 import { ELASTIC_OUT_SPRING, POWER3_IN } from "../lib/easings";
 import { SendIcon } from "./icons/send";
 import { BotMessageSquareIcon } from "./icons/bot-message-square";
 import { XIcon } from "./icons/x";
-import { ActivityIcon } from "./icons/activity";
 import { HistoryIcon } from "./icons/history";
-import SpacetimeField from "./SpacetimeField";
 import type { AnimatedIconHandle } from "./icons/card-icon";
+import type { TranscribeSession } from "../lib/live-transcribe";
+import { contact } from "../data/profile";
 
+// VEGA — the portfolio's assistant, and for a recruiter usually the quickest
+// way to an answer. The panel takes its colours from the flight's theme
+// tokens (--flight-*) rather than a fixed cyan, so it reads as part of
+// whichever sky it opens over: sky blue in flight, amber in NIGHT, ink on
+// paper in DAY.
+
+type Source = { id: string; title: string; url: string };
 type ChatMessage = {
   role: "user" | "assistant";
   text: string;
-  sources?: { id: string; title: string; url: string }[];
+  sources?: Source[];
+  /** The reply came from résumé excerpts, not the language model. */
+  offline?: boolean;
+  /** A transport failure, not an answer. */
+  error?: boolean;
 };
+
+type Capabilities = { ai: boolean; voiceInput: boolean };
 
 const GREETING: ChatMessage = {
   role: "assistant",
-  text: "Hi, I'm VEGA — Umar's portfolio assistant. Ask me about his projects, skills, or experience.",
+  text: "Hi, I'm VEGA. I can tell you about Umar's experience, projects and skills, and how to reach him. Type a question or tap the mic and ask out loud.",
 };
 
+// Phrased the way someone hiring asks, and each one answerable from what the
+// RAG index holds (profile.ts, sections.ts, the about copy and resume.tex).
 const SUGGESTIONS = [
-  "What has Umar built?",
-  "What's his tech stack?",
-  "Where has he worked?",
-  "How do I reach him?",
+  "Summarise his experience",
+  "Is he open to new roles?",
+  "What has he built with Next.js?",
+  "How do I contact him?",
 ] as const;
+
+const RESUME_URL = "/umar-suhail-resume-2026.pdf";
+
+const MAX_INPUT = 500; // matches /api/chat
+
+function voiceInputSupported() {
+  return (
+    typeof window !== "undefined" &&
+    typeof WebSocket !== "undefined" &&
+    typeof AudioWorkletNode !== "undefined" &&
+    !!navigator.mediaDevices?.getUserMedia
+  );
+}
+
+function MicGlyph({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="9" y="2" width="6" height="12" rx="3" />
+      <path d="M19 10v1a7 7 0 0 1-14 0v-1" />
+      <line x1="12" y1="18" x2="12" y2="22" />
+    </svg>
+  );
+}
+
+function StopGlyph({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor" />
+    </svg>
+  );
+}
+
+function SpeakerGlyph({ on, speaking }: { on: boolean; speaking: boolean }) {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H2v6h4l5 4z" />
+      {on ? (
+        <>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" className={speaking ? "vega-voice-wave" : ""} />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" className={speaking ? "vega-voice-wave" : ""} />
+        </>
+      ) : (
+        <>
+          <line x1="22" y1="9" x2="16" y2="15" />
+          <line x1="16" y1="9" x2="22" y2="15" />
+        </>
+      )}
+    </svg>
+  );
+}
+
+const iconButton =
+  "flex h-9 w-9 items-center justify-center rounded-full text-(--flight-muted) transition-colors hover:bg-(--flight-control-hover) hover:text-(--flight-ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--flight-accent)";
 
 export default function HoloChat() {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [caps, setCaps] = useState<Capabilities | null>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const sendRef = useRef<AnimatedIconHandle>(null);
-  const transmitRef = useRef<AnimatedIconHandle>(null);
   const closeRef = useRef<AnimatedIconHandle>(null);
-  // VEGA's voice. Off by default — a panel that starts talking the moment it
-  // opens is a worse first impression than a silent one, and the audio costs
-  // a request per reply.
+  const resetRef = useRef<AnimatedIconHandle>(null);
+
+  // VEGA's voice (text → speech). Off by default: a panel that starts
+  // talking the moment it opens is a worse first impression than a silent
+  // one, and the audio costs a request per reply.
   const [voiceOn, setVoiceOn] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const speakAbortRef = useRef<AbortController | null>(null);
-  const resetRef = useRef<AnimatedIconHandle>(null);
+
+  // Voice input (speech → text), on Gemini Transcribe Live 1.
+  const [listening, setListening] = useState<"off" | "connecting" | "on" | "finishing">("off");
+  const [interim, setInterim] = useState("");
+  const [level, setLevel] = useState(0);
+  const [voiceError, setVoiceError] = useState("");
+  const sessionRef = useRef<TranscribeSession | null>(null);
+  const [micSupported, setMicSupported] = useState(false);
 
   useEffect(() => {
-    messagesRef.current?.scrollTo({
-      top: messagesRef.current.scrollHeight,
-      behavior: "smooth",
-    });
+    // Read after mount: the server render cannot know, and guessing would
+    // flash a mic the browser can't use.
+    const id = requestAnimationFrame(() => setMicSupported(voiceInputSupported()));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    messagesRef.current?.scrollTo({ top: messagesRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, isSending]);
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent("holochat-state", { detail: { open: isOpen } }));
   }, [isOpen]);
+
+  // Ask once, on first open, what is switched on. Before that the panel has
+  // never been seen, so nothing loads for visitors who never open it.
+  useEffect(() => {
+    if (!isOpen || caps) return;
+    let cancelled = false;
+    fetch("/api/chat", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        setCaps({ ai: !!data.ai, voiceInput: !!data.voiceInput });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, caps]);
+
+  // The textarea grows with what is typed or dictated, up to a few lines.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 132)}px`;
+  }, [input, interim]);
 
   const toggleChat = () => {
     if (!isOpen) {
@@ -84,11 +190,54 @@ export default function HoloChat() {
     return () => document.removeEventListener("keydown", onKey);
   }, [isOpen]);
 
-  const resetConversation = () => {
-    setMessages([GREETING]);
-    setInput("");
-    inputRef.current?.focus();
-  };
+  // ── Speech → text ────────────────────────────────────────────────────────
+
+  const stopListening = useCallback(() => {
+    if (!sessionRef.current) return;
+    setListening("finishing");
+    sessionRef.current.stop();
+  }, []);
+
+  const startListening = useCallback(async () => {
+    if (sessionRef.current) return;
+    setVoiceError("");
+    setInterim("");
+    setListening("connecting");
+    // Loaded on first use, so the chat bundle carries none of it.
+    const { startLiveTranscription } = await import("../lib/live-transcribe");
+    sessionRef.current = startLiveTranscription({
+      onListening: () => setListening("on"),
+      onInterim: (text) => setInterim(text),
+      onFinal: (text) =>
+        setInput((prev) => {
+          const joined = prev && !/\s$/.test(prev) ? `${prev} ${text.trim()}` : `${prev}${text.trim()}`;
+          return joined.slice(0, MAX_INPUT);
+        }),
+      onLevel: (value) => setLevel(value),
+      onEnd: (error) => {
+        sessionRef.current = null;
+        setListening("off");
+        setInterim("");
+        setLevel(0);
+        if (error) setVoiceError(error);
+        requestAnimationFrame(() => {
+          const el = inputRef.current;
+          if (!el) return;
+          el.focus();
+          el.setSelectionRange(el.value.length, el.value.length);
+        });
+      },
+    });
+  }, []);
+
+  // Closing the panel ends a dictation with it.
+  useEffect(() => {
+    if (!isOpen) sessionRef.current?.cancel();
+  }, [isOpen]);
+
+  useEffect(() => () => sessionRef.current?.cancel(), []);
+
+  // ── Text → speech ────────────────────────────────────────────────────────
 
   // Imperative teardown only — no state. Effects call this directly, because
   // setState inside an effect body cascades renders; the handlers that *are*
@@ -124,40 +273,51 @@ export default function HoloChat() {
         if (!res.ok) throw new Error(String(res.status));
         const blob = await res.blob();
         if (controller.signal.aborted) return;
-        // A fresh element per utterance. Reusing one meant mutating the value
-        // held in a ref, and the object URL has to be revoked per blob anyway.
         const audio = new Audio(URL.createObjectURL(blob));
         audio.onended = () => setSpeaking(false);
         audioRef.current = audio;
         await audio.play();
       } catch {
-        // No voice is not an error worth interrupting the conversation for —
-        // the reply is already on screen and readable.
+        // No voice is not worth interrupting the conversation for: the reply
+        // is already on screen and readable.
         setSpeaking(false);
       }
     },
     [tearDownAudio],
   );
 
-  // The panel closing should stop the voice with it. `speaking` is left to
-  // the onended/next-utterance paths so this stays free of setState.
   useEffect(() => {
     if (!isOpen) tearDownAudio();
   }, [isOpen, tearDownAudio]);
 
   useEffect(() => () => tearDownAudio(), [tearDownAudio]);
 
-  const sendMessage = async (override?: string) => {
-    const text = (override ?? input).trim();
-    if (!text || isSending) return;
+  // ── Conversation ─────────────────────────────────────────────────────────
 
-    const history = messages.slice(-8).map((m) => ({ role: m.role, message: m.text.slice(0, 700) }));
+  const resetConversation = () => {
+    sessionRef.current?.cancel();
+    stopSpeaking();
+    setMessages([GREETING]);
+    setInput("");
+    setVoiceError("");
+    inputRef.current?.focus();
+  };
+
+  const sendMessage = async (override?: string) => {
+    const text = (override ?? input).trim().slice(0, MAX_INPUT);
+    if (!text || isSending) return;
+    sessionRef.current?.cancel();
+
+    const history = messages
+      .filter((m) => !m.error && m !== GREETING)
+      .slice(-8)
+      .map((m) => ({ role: m.role, message: m.text.slice(0, 700) }));
     setMessages((prev) => [...prev, { role: "user", text }]);
     setInput("");
+    setVoiceError("");
     setIsSending(true);
     sendRef.current?.startAnimation();
     setTimeout(() => sendRef.current?.stopAnimation(), 650);
-    transmitRef.current?.startAnimation();
 
     try {
       const res = await fetch("/api/chat", {
@@ -165,14 +325,16 @@ export default function HoloChat() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text, history }),
       });
-      const data = await res.json();
-      const reply = data.message || "I'm temporarily unavailable — try again in a moment.";
+      const data = await res.json().catch(() => ({}));
+      const reply: string = typeof data.message === "string" && data.message ? data.message : "";
+      if (!reply) throw new Error(String(res.status));
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
           text: reply,
           sources: Array.isArray(data.sources) ? data.sources : [],
+          offline: data.provider === "local" && data.fallback === true,
         },
       ]);
       // After the text is on screen, never before: speech is a slow
@@ -181,7 +343,11 @@ export default function HoloChat() {
     } catch {
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", text: "Message failed to send — check your connection and try again." },
+        {
+          role: "assistant",
+          error: true,
+          text: `That message didn't go through. Check your connection and try again, or email Umar at ${contact.email}.`,
+        },
       ]);
     } finally {
       setIsSending(false);
@@ -190,77 +356,48 @@ export default function HoloChat() {
   };
 
   const showSuggestions = messages.length === 1 && !isSending;
+  const micAvailable = micSupported && caps?.voiceInput === true;
+  const isListening = listening !== "off";
+  const status = caps === null ? "Connecting" : caps.ai ? "Online" : "Résumé mode";
 
   return (
     <div className="pointer-events-none fixed inset-x-3 bottom-3 z-50 flex flex-col items-end sm:left-auto sm:right-6 sm:bottom-6">
       <motion.div
         initial={false}
-        animate={{
-          opacity: isOpen ? 1 : 0,
-          scale: isOpen ? 1 : 0.86,
-          y: isOpen ? 0 : 36,
-        }}
-        transition={isOpen ? ELASTIC_OUT_SPRING : { duration: 0.4, ease: POWER3_IN }}
-        style={{
-          transformOrigin: "bottom right",
-          pointerEvents: isOpen ? "auto" : "none",
-        }}
+        animate={{ opacity: isOpen ? 1 : 0, scale: isOpen ? 1 : 0.9, y: isOpen ? 0 : 28 }}
+        transition={isOpen ? ELASTIC_OUT_SPRING : { duration: 0.32, ease: POWER3_IN }}
+        style={{ transformOrigin: "bottom right", pointerEvents: isOpen ? "auto" : "none" }}
         role="dialog"
-        aria-label="VEGA portfolio assistant"
+        aria-label="VEGA, Umar's portfolio assistant"
         aria-modal="false"
-        className={`${isOpen ? "" : "vega-dormant "}relative isolate mb-3 flex h-[min(590px,78dvh)] w-full flex-col overflow-hidden rounded-[1.75rem] border border-sky-200/20 bg-[#020716]/96 shadow-[0_0_0_1px_rgba(56,189,248,0.06),0_30px_100px_rgba(0,0,0,0.72),0_0_80px_rgba(14,165,233,0.11)] sm:mb-5 sm:h-[min(680px,80dvh)] sm:w-[430px] lg:h-[min(720px,82dvh)] lg:w-[470px]`}
+        inert={!isOpen}
+        className="vega-panel relative isolate mb-3 flex h-[min(600px,80dvh)] w-full flex-col overflow-hidden rounded-[1.5rem] sm:mb-5 sm:h-[min(660px,82dvh)] sm:w-[420px]"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_8%,rgba(34,211,238,0.13),transparent_32%),radial-gradient(circle_at_88%_46%,rgba(99,102,241,0.14),transparent_42%),linear-gradient(160deg,rgba(8,20,45,0.95),rgba(2,7,22,0.98)_56%,rgba(7,5,28,0.98))]"
-        />
-        <div aria-hidden="true" className="vega-panel-grid pointer-events-none absolute inset-0 opacity-55" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[15%] bottom-[13%] opacity-75 [mask-image:linear-gradient(180deg,transparent_0%,black_20%,black_72%,transparent_100%)]"
-        >
-          <SpacetimeField active={isOpen} />
-        </div>
-        <div aria-hidden="true" className="vega-scanline pointer-events-none absolute inset-x-0 z-20 h-px bg-gradient-to-r from-transparent via-cyan-200/35 to-transparent" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-[7px] rounded-[1.4rem] border border-white/[0.035]" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-9 top-0 h-px bg-gradient-to-r from-transparent via-cyan-200/80 to-transparent shadow-[0_0_14px_rgba(103,232,249,0.9)]" />
+        <div aria-hidden="true" className="vega-panel-glow pointer-events-none absolute inset-0" />
 
-        <div className="relative z-30 flex h-7 shrink-0 items-center justify-between border-b border-cyan-200/10 bg-cyan-300/[0.035] px-4 font-mono text-[8px] font-semibold uppercase tracking-[0.24em] text-cyan-100/45">
-          <span className="flex items-center gap-2">
-            <span className="h-1 w-1 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(103,232,249,0.95)]" />
-            Deep space comms
+        {/* ── Header ─────────────────────────────────────────────── */}
+        <header className="relative z-10 flex shrink-0 items-center gap-3 px-4 pb-3 pt-4 sm:px-5">
+          <span className="vega-orb relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full">
+            <BotMessageSquareIcon size={18} />
           </span>
-          <span className="hidden text-cyan-100/30 min-[360px]:inline">CH 07 · ENCRYPTED</span>
-          <span className="text-emerald-300/70">Signal 98%</span>
-        </div>
-
-        <header className="relative z-30 flex shrink-0 items-center justify-between gap-3 border-b border-cyan-100/10 bg-[#040b20]/70 px-4 py-3.5 sm:px-5">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-cyan-200/25 bg-[radial-gradient(circle,rgba(34,211,238,0.2),rgba(37,99,235,0.08)_55%,transparent_70%)] text-cyan-100 shadow-[inset_0_0_18px_rgba(34,211,238,0.12),0_0_24px_rgba(14,165,233,0.12)]">
-              <span aria-hidden="true" className="vega-orbit-ring absolute -inset-1 rounded-full border border-dashed border-cyan-200/25" />
-              <BotMessageSquareIcon size={18} />
-              <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#040b20] bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
-            </span>
-            <div className="min-w-0 leading-tight">
-              <div className="flex items-center gap-2">
-                <p className="text-base font-semibold tracking-[0.16em] text-cyan-50">VEGA</p>
-                <span className="rounded-full border border-cyan-200/15 bg-cyan-200/[0.06] px-1.5 py-0.5 font-mono text-[7px] uppercase tracking-[0.18em] text-cyan-200/60">
-                  Online
-                </span>
-              </div>
-              <p className="truncate text-[11px] tracking-[0.04em] text-slate-400">Portfolio navigation intelligence</p>
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="flex items-center gap-2">
+              <p className="text-[15px] font-semibold tracking-[0.14em] text-(--flight-ink)">VEGA</p>
+              <span
+                className="flex items-center gap-1.5 rounded-full border border-(--flight-line) px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.16em] text-(--flight-muted)"
+                title={caps && !caps.ai ? "Live answers are off. VEGA is quoting Umar's résumé directly." : undefined}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-1.5 w-1.5 rounded-full ${caps?.ai ? "bg-(--flight-positive)" : caps ? "bg-(--flight-accent)" : "bg-(--flight-muted)"}`}
+                />
+                {status}
+              </span>
             </div>
+            <p className="mt-0.5 truncate text-xs text-(--flight-muted)">Ask about Umar&apos;s work, skills and availability</p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1">
-            <ActivityIcon
-              ref={transmitRef}
-              size={14}
-              className="mr-1 rotate-90 text-cyan-300/75"
-              aria-label="Transmission status"
-            />
-            {/* Voice. Switching it off mid-sentence stops the current
-                utterance too, which is the behaviour a mute button implies. */}
+          <div className="flex shrink-0 items-center">
             <button
               type="button"
               onClick={() => {
@@ -270,40 +407,12 @@ export default function HoloChat() {
                 });
               }}
               aria-pressed={voiceOn}
-              aria-label={voiceOn ? "Turn VEGA's voice off" : "Turn VEGA's voice on"}
-              title={voiceOn ? "Voice on" : "Voice off"}
-              className={`flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
-                voiceOn
-                  ? "border-cyan-200/40 bg-cyan-200/10 text-cyan-100"
-                  : "border-cyan-100/10 text-cyan-100/40 hover:text-cyan-100/70"
-              }`}
+              aria-label={voiceOn ? "Stop reading replies aloud" : "Read replies aloud"}
+              title={voiceOn ? "Replies are read aloud" : "Read replies aloud"}
+              className={`${iconButton} ${voiceOn ? "text-(--flight-accent)" : ""}`}
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M11 5 6 9H2v6h4l5 4z" />
-                {voiceOn ? (
-                  <>
-                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07" className={speaking ? "vega-voice-wave" : ""} />
-                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14" className={speaking ? "vega-voice-wave" : ""} />
-                  </>
-                ) : (
-                  <>
-                    <line x1="22" y1="9" x2="16" y2="15" />
-                    <line x1="16" y1="9" x2="22" y2="15" />
-                  </>
-                )}
-              </svg>
+              <SpeakerGlyph on={voiceOn} speaking={speaking} />
             </button>
-
             <button
               type="button"
               onClick={resetConversation}
@@ -311,9 +420,9 @@ export default function HoloChat() {
               onMouseLeave={() => resetRef.current?.stopAnimation()}
               aria-label="Start a new conversation"
               title="New conversation"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-transparent text-slate-400 transition-colors hover:border-cyan-200/15 hover:bg-cyan-200/[0.06] hover:text-cyan-100"
+              className={iconButton}
             >
-              <HistoryIcon ref={resetRef} size={16} />
+              <HistoryIcon ref={resetRef} size={15} />
             </button>
             <button
               type="button"
@@ -321,77 +430,82 @@ export default function HoloChat() {
               onMouseEnter={() => closeRef.current?.startAnimation()}
               onMouseLeave={() => closeRef.current?.stopAnimation()}
               aria-label="Close VEGA"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-transparent text-slate-400 transition-colors hover:border-cyan-200/15 hover:bg-cyan-200/[0.06] hover:text-cyan-100"
+              className={iconButton}
             >
-              <XIcon ref={closeRef} size={16} />
+              <XIcon ref={closeRef} size={15} />
             </button>
           </div>
         </header>
+        <div aria-hidden="true" className="relative z-10 mx-4 h-px shrink-0 bg-(--flight-line) sm:mx-5" />
 
+        {/* ── Transcript ─────────────────────────────────────────── */}
         <div
           ref={messagesRef}
+          role="log"
           aria-live="polite"
+          aria-relevant="additions"
           // Lenis takes the wheel on `window` at `passive: false` and
           // preventDefaults it to drive the document, so a nested scroller
-          // never sees the gesture — the transcript stayed put and the flight
-          // moved underneath it. `data-lenis-prevent` is the library's own
-          // opt-out: it finds the attribute on the event's composed path and
-          // hands the gesture back to the browser.
-          //
-          // `overscroll-contain` is the second half. Without it, reaching
-          // either end of the transcript chains the remaining scroll to the
-          // page, so a flick at the bottom still flew the corridor.
+          // never sees the gesture. `data-lenis-prevent` is the library's own
+          // opt-out. `overscroll-contain` stops a flick at either end from
+          // chaining on and flying the corridor.
           data-lenis-prevent
-          className="vega-scrollbar relative z-10 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain scroll-smooth px-4 py-5 sm:px-5"
+          className="vega-scrollbar relative z-10 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5"
         >
           {messages.map((message, index) =>
             message.role === "assistant" ? (
-              <div key={index} className="max-w-[94%] self-start">
-                <div className="mb-1.5 flex items-center gap-2 font-mono text-[8px] font-semibold uppercase tracking-[0.22em] text-cyan-200/55">
-                  <span className="h-1 w-1 rounded-full bg-cyan-300 shadow-[0_0_6px_rgba(103,232,249,0.9)]" />
-                  VEGA · Received
-                </div>
-                <div className="rounded-2xl rounded-tl-sm border border-cyan-100/10 bg-[linear-gradient(135deg,rgba(8,47,73,0.62),rgba(15,23,42,0.74))] px-4 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.04),0_12px_30px_rgba(0,0,0,0.16)]">
-                  <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-slate-100/90 sm:text-sm">
+              <div key={index} className="flex max-w-[92%] gap-2.5 self-start">
+                <span aria-hidden="true" className="vega-dot mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" />
+                <div className="min-w-0">
+                  <p
+                    className={`whitespace-pre-wrap text-[15px] leading-relaxed sm:text-[14px] ${
+                      message.error ? "text-(--flight-muted)" : "text-(--flight-ink)"
+                    }`}
+                  >
                     {message.text}
                   </p>
+                  {message.offline && (
+                    <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-(--flight-muted)">
+                      Quoted from the résumé
+                    </p>
+                  )}
                   {!!message.sources?.length && (
-                    <div className="mt-3 flex flex-wrap gap-2 border-t border-cyan-100/10 pt-2 text-xs text-cyan-200">
-                      <span className="w-full text-cyan-200/60">Reference passages</span>
-                      {message.sources.filter((source, i, all) => all.findIndex(other => other.url === source.url) === i).map(source => (
-                        <a key={source.id} href={source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
-                          {source.url === '/resume.tex' ? 'Resume source' : source.title}
-                        </a>
-                      ))}
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {message.sources
+                        .filter((source, i, all) => all.findIndex((other) => other.url === source.url) === i)
+                        .slice(0, 3)
+                        .map((source) => (
+                          <a
+                            key={source.id}
+                            href={source.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="rounded-full border border-(--flight-line) px-2.5 py-1 text-[11px] text-(--flight-dim) transition-colors hover:border-(--flight-accent) hover:text-(--flight-ink)"
+                          >
+                            {source.url === "/resume.tex" ? "Résumé" : source.title}
+                          </a>
+                        ))}
                     </div>
                   )}
                 </div>
               </div>
             ) : (
-              <div key={index} className="max-w-[86%] self-end">
-                <div className="mb-1.5 flex items-center justify-end gap-2 font-mono text-[8px] font-semibold uppercase tracking-[0.22em] text-indigo-200/55">
-                  Uplink · You
-                  <span className="h-1 w-1 rounded-full bg-indigo-300 shadow-[0_0_6px_rgba(165,180,252,0.9)]" />
-                </div>
-                <div className="rounded-2xl rounded-tr-sm border border-indigo-200/20 bg-[linear-gradient(135deg,rgba(49,46,129,0.75),rgba(14,116,144,0.55))] px-4 py-3 shadow-[0_12px_30px_rgba(0,0,0,0.2)]">
-                  <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-white/95 sm:text-sm">
-                    {message.text}
-                  </p>
-                </div>
+              <div key={index} className="max-w-[85%] self-end">
+                <p className="vega-user-bubble whitespace-pre-wrap rounded-2xl rounded-br-md px-3.5 py-2.5 text-[15px] leading-relaxed sm:text-[14px]">
+                  {message.text}
+                </p>
               </div>
             ),
           )}
 
           {isSending && (
-            <div className="max-w-[70%] self-start" aria-label="VEGA is typing">
-              <div className="mb-1.5 font-mono text-[8px] font-semibold uppercase tracking-[0.22em] text-cyan-200/55">
-                VEGA · Decoding
-              </div>
-              <span className="flex w-fit gap-1.5 rounded-2xl rounded-tl-sm border border-cyan-100/10 bg-cyan-950/55 px-4 py-3">
+            <div className="flex items-center gap-2.5 self-start" role="status" aria-label="VEGA is answering">
+              <span aria-hidden="true" className="vega-dot h-1.5 w-1.5 rounded-full" />
+              <span className="flex gap-1" aria-hidden="true">
                 {[0, 1, 2].map((dot) => (
                   <span
                     key={dot}
-                    className="h-1.5 w-1.5 animate-bounce rounded-full bg-cyan-300/75"
+                    className="h-1.5 w-1.5 animate-bounce rounded-full bg-(--flight-muted)"
                     style={{ animationDelay: `${dot * 0.12}s` }}
                   />
                 ))}
@@ -400,69 +514,121 @@ export default function HoloChat() {
           )}
 
           {showSuggestions && (
-            <section className="mt-2 border-t border-cyan-100/10 pt-4" aria-label="Suggested questions">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="font-mono text-[8px] font-semibold uppercase tracking-[0.25em] text-cyan-100/45">
-                  Suggested coordinates
-                </p>
-                <span aria-hidden="true" className="h-px flex-1 bg-gradient-to-r from-cyan-200/20 to-transparent" />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {SUGGESTIONS.map((suggestion, index) => (
+            <section className="mt-1 flex flex-col gap-3" aria-label="Suggested questions">
+              <div className="flex flex-wrap gap-2">
+                {SUGGESTIONS.map((suggestion) => (
                   <button
                     key={suggestion}
                     type="button"
                     onClick={() => void sendMessage(suggestion)}
-                    className="group flex min-h-12 items-center justify-between gap-2 rounded-xl border border-white/10 bg-[#071126]/72 px-3 py-2.5 text-left text-xs leading-snug text-slate-300 transition-[border-color,background-color,color,transform] hover:-translate-y-0.5 hover:border-cyan-200/30 hover:bg-cyan-950/45 hover:text-cyan-50"
+                    className="rounded-full border border-(--flight-line) bg-(--flight-control) px-3 py-1.5 text-left text-[13px] text-(--flight-dim) transition-colors hover:border-(--flight-accent) hover:bg-(--flight-control-hover) hover:text-(--flight-ink)"
                   >
-                    <span>{suggestion}</span>
-                    <span className="font-mono text-[9px] text-cyan-300/35 transition-colors group-hover:text-cyan-200/80">
-                      0{index + 1} ↗
-                    </span>
+                    {suggestion}
                   </button>
                 ))}
+              </div>
+              {/* The two things someone hiring actually needs, one tap away
+                  without having to ask for them. */}
+              <div className="flex gap-2 text-[13px]">
+                <a
+                  href={RESUME_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-(--flight-line) px-3 py-2 text-(--flight-ink) transition-colors hover:bg-(--flight-control-hover)"
+                >
+                  Résumé (PDF)
+                </a>
+                <a
+                  href={`mailto:${contact.email}?subject=${encodeURIComponent("Opportunity for Umar Suhail")}`}
+                  className="vega-cta flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 font-medium"
+                >
+                  Email Umar
+                </a>
               </div>
             </section>
           )}
         </div>
 
+        {/* ── Composer ───────────────────────────────────────────── */}
         <form
           onSubmit={(event) => {
             event.preventDefault();
             void sendMessage();
           }}
-          className="relative z-30 shrink-0 border-t border-cyan-100/10 bg-[#030919]/92 px-3 pb-3 pt-2.5 sm:px-4 sm:pb-4"
+          className="relative z-10 shrink-0 px-3 pb-3 pt-2 sm:px-4 sm:pb-4"
         >
-          <div className="mb-2 flex items-center justify-between px-1 font-mono text-[7px] font-semibold uppercase tracking-[0.22em] text-cyan-100/35">
-            <span>Transmission console</span>
-            <span className="flex items-center gap-1.5 text-emerald-300/55">
-              <span className="h-1 w-1 rounded-full bg-emerald-300" /> Ready
-            </span>
-          </div>
-          <div className="relative flex items-center rounded-2xl border border-cyan-100/15 bg-[linear-gradient(135deg,rgba(8,20,43,0.96),rgba(3,10,27,0.96))] shadow-[inset_0_1px_0_rgba(255,255,255,0.035),0_0_30px_rgba(14,165,233,0.06)] transition-colors focus-within:border-cyan-300/40">
-            <span aria-hidden="true" className="ml-4 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300/65 shadow-[0_0_7px_rgba(103,232,249,0.8)]" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              placeholder="Ask VEGA about Umar..."
-              aria-label="Message VEGA"
-              autoComplete="off"
-              enterKeyHint="send"
-              className="min-w-0 flex-1 bg-transparent py-3.5 pl-3 pr-2 text-base text-slate-100 placeholder:text-slate-500/80 focus:outline-none sm:py-3 sm:text-sm"
-            />
+          {voiceError && (
+            <p role="alert" className="mb-2 px-1 text-xs text-(--flight-accent)">
+              {voiceError}
+            </p>
+          )}
+          <div
+            className={`vega-composer flex items-end gap-1.5 rounded-[1.25rem] p-1.5 pl-3.5 ${isListening ? "vega-composer-listening" : ""}`}
+          >
+            <div className="relative min-w-0 flex-1 self-center">
+              <textarea
+                ref={inputRef}
+                rows={1}
+                value={interim ? `${input}${input && !/\s$/.test(input) ? " " : ""}${interim}` : input}
+                readOnly={isListening}
+                onChange={(event) => setInput(event.target.value.slice(0, MAX_INPUT))}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    void sendMessage();
+                  }
+                }}
+                placeholder={
+                  listening === "connecting"
+                    ? "Starting the mic…"
+                    : isListening
+                      ? "Listening… ask your question"
+                      : "Ask about Umar…"
+                }
+                aria-label="Message VEGA"
+                autoComplete="off"
+                enterKeyHint="send"
+                maxLength={MAX_INPUT}
+                className={`block max-h-[132px] w-full resize-none bg-transparent py-2 text-base leading-snug placeholder:text-(--flight-muted) focus:outline-none sm:text-[14px] ${
+                  interim ? "text-(--flight-dim)" : "text-(--flight-ink)"
+                }`}
+              />
+            </div>
+
+            {micAvailable && (
+              <button
+                type="button"
+                onClick={() => (isListening ? stopListening() : void startListening())}
+                aria-pressed={isListening}
+                aria-label={isListening ? "Stop voice input" : "Ask with your voice"}
+                title={isListening ? "Stop" : "Ask with your voice"}
+                disabled={isSending || listening === "finishing"}
+                className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-40 ${
+                  isListening
+                    ? "vega-mic-live text-(--flight-on-accent)"
+                    : "text-(--flight-muted) hover:bg-(--flight-control-hover) hover:text-(--flight-ink)"
+                }`}
+                style={isListening ? ({ "--vega-level": level.toFixed(2) } as CSSProperties) : undefined}
+              >
+                {isListening && <span aria-hidden="true" className="vega-mic-ring absolute inset-0 rounded-full" />}
+                {listening === "on" ? <StopGlyph /> : <MicGlyph />}
+              </button>
+            )}
+
             <button
               type="submit"
               aria-label="Send message"
-              disabled={isSending || !input.trim()}
+              disabled={isSending || isListening || !input.trim()}
               onMouseEnter={() => sendRef.current?.startAnimation()}
               onMouseLeave={() => sendRef.current?.stopAnimation()}
-              className="mr-1.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-100/25 bg-[linear-gradient(135deg,#67e8f9,#38bdf8_52%,#818cf8)] text-slate-950 shadow-[0_0_22px_rgba(56,189,248,0.28)] transition-[transform,filter,opacity] hover:scale-[1.04] hover:brightness-110 disabled:pointer-events-none disabled:opacity-30 sm:h-9 sm:w-9"
+              className="vega-cta flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-[transform,opacity] hover:scale-[1.04] disabled:pointer-events-none disabled:opacity-30"
             >
               <SendIcon ref={sendRef} size={16} />
             </button>
           </div>
+          <p className="mt-2 px-1 text-center text-[10.5px] leading-snug text-(--flight-muted)">
+            Answers come from Umar&apos;s portfolio and résumé.{micAvailable ? " Voice is transcribed by Google Gemini." : ""}
+          </p>
         </form>
       </motion.div>
     </div>
