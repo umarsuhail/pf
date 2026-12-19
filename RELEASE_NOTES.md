@@ -1,5 +1,14 @@
 # Release notes
 
+## 2026-12-18 (later)
+
+### The Skills card's planet is round again
+- On a phone, the Earth in the Skills card's window could show its night side as a hard-edged black shape cutting across the stars, with straight edges at its right and bottom.
+- The cause was the image itself. The planet in `earth2.png` was cut off by a straight line through its night side and by the image's own right and bottom edges. The window slowly turns the image, so those straight edges turned into view.
+- The image now holds the whole planet: the same artwork, with the night side completed as a round disc and the canvas grown from 800 to 960px with even space on every side. The sunlit side is untouched, and the scene is scaled to match, so the planet sits exactly where and as big as before.
+- The page now loads the smaller `earth2.webp` copy (from the first-load speed-up), so that copy was made again from the fixed image, at about the same size (46 KB).
+- `npm run test:earth-art` checks that the planet is a whole round disc inside its image, and that the WebP copy is the fixed 960px image with transparency. It needs nothing installed.
+
 ## 2026-12-18
 
 ### Flight cards fit a phone screen

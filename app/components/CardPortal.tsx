@@ -145,6 +145,11 @@ const BACKDROP_FEATHER =
 const SCENE_CORE_FEATHER =
   "radial-gradient(closest-side at 50% 50%, #000 0%, #000 44%, rgba(0,0,0,0.6) 64%, rgba(0,0,0,0.18) 78%, transparent 90%)";
 
+// earth2's canvas (PNG and WebP alike) over the 800px frame the Skills scene was tuned on.
+// The padding is even on every side, so the frame's middle — the point the
+// scene spins and zooms about — is the same point of the planet as before.
+const EARTH2_PADDING = 960 / 800;
+
 const scenes: Record<number, Scene> = {
   1: {
     // Panel 02 is the leg under power, and what is out of the window on
@@ -157,9 +162,19 @@ const scenes: Record<number, Scene> = {
     // square does not have. Where the planet sits inside that frame is
     // Umar's composition — off-centre is fine, and `spin` will carry it
     // round in the arc that implies.
-    // WebP of earth2.png (46 KB against 730 KB), alpha intact. Scene art
+    //
+    // It has a second requirement for the same reason: the whole planet,
+    // night side included, has to be inside the frame. The frame spins, so
+    // any straight edge in the file turns into view — the planet used to be
+    // cut off by a diagonal through its night side and by the canvas's own
+    // right and bottom edges, and on a phone that drew as a hard black
+    // polygon over the stars. The file is now the original 800px artwork
+    // padded evenly to 960px with the dark side completed as a round disc.
+    //
+    // WebP of earth2.png (46 KB against 653 KB), alpha intact. Scene art
     // is served unoptimized because `tint` masks with the same URL, so the
-    // file on disk is the file on the wire.
+    // file on disk is the file on the wire. Re-encode it whenever the PNG
+    // changes; `npm run test:earth-art` checks both.
     src: "/space/earth2.webp",
     backdrop: "/space/space.avif",
     // The sky photo is near-black, so `screen` drops its background out and
@@ -177,7 +192,9 @@ const scenes: Record<number, Scene> = {
     spin: 96,
     // Closing on it the whole way through, fastest after the reading slot,
     // which is where the card is being flown past.
-    zoom: [1, 1.16, 1.52],
+    // EARTH2_PADDING undoes the padding, so the planet is drawn exactly
+    // where and how big it was before the canvas grew.
+    zoom: [1 * EARTH2_PADDING, 1.16 * EARTH2_PADDING, 1.52 * EARTH2_PADDING],
     tint: 0.16,
     travel: { from: [-7, 5], to: [7, -3], lean: 0 },
   },
