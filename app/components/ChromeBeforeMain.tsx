@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 
+import { useLoaderPhaseAtLeast } from "../lib/loader-phase";
 import { useNavigatorUi } from "../lib/navigator-ui";
 import LanguageSwitcher from "./LanguageSwitcher";
 
@@ -20,16 +21,26 @@ export default function ChromeBeforeMain() {
   // flight never learns which is mounted — and only one is, so the gradient
   // ids they share inside the transport button cannot collide.
   const navigatorUi = useNavigatorUi();
+  // The cockpit is all behind the loader until the mark has formed, and
+  // nobody can scroll or click until it shatters. Fetching, evaluating and
+  // mounting it while the particles were still assembling is what made the
+  // loader stutter on its first second; during the formed hold it costs a
+  // frame or two of an image that is holding still.
+  const cockpitReady = useLoaderPhaseAtLeast("formed");
 
   return (
     <>
       <SmoothScroll />
-      <ScrollSound />
-      <CockpitTray />
-      <AutopilotStartToast />
-      <SoundPrompt />
       <LanguageSwitcher />
-      {navigatorUi === "cylinder" ? <RouteMap /> : <ScrollDial />}
+      {cockpitReady ? (
+        <>
+          <ScrollSound />
+          <CockpitTray />
+          <AutopilotStartToast />
+          <SoundPrompt />
+          {navigatorUi === "cylinder" ? <RouteMap /> : <ScrollDial />}
+        </>
+      ) : null}
     </>
   );
 }

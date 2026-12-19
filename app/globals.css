@@ -1263,6 +1263,24 @@ html {
   100% { transform: translate3d(-6%, -4%, 0) scale(1); }
 }
 
+/* While the mark assembles, the loader's sky is opaque and the whole flight
+   behind it is invisible — but the browser was still painting and
+   compositing all of it (every card, portal and their layers) on every frame
+   the particles drew. Hiding it takes it out of paint without touching
+   layout, so the flight can still measure itself. PageLoader drops the
+   attribute when the mark has formed, so the one repaint this costs lands in
+   the hold, while the mark is holding still and the sky is still opaque. */
+body:has([data-loader-covering]) main {
+  visibility: hidden;
+}
+
+/* The exception is Home's own art — the US mark and the astronaut backdrop,
+   the first images the flight shows and its LCP candidates. Two images are
+   cheap to keep painted, and they are ready the moment the sky lifts. */
+body:has([data-loader-covering]) main [data-paint-behind-loader] {
+  visibility: visible;
+}
+
 .loader-photo {
   animation: loaderPhoto 48s ease-in-out infinite;
 }

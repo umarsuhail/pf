@@ -323,10 +323,10 @@ and light themes set variables on the root element; portal art preserves its
 story palette across mission UI themes.
 
 Base typography is declared inside Tailwind's base layer so utility classes
-can override it. Marvel provides only weights `400` and `700`; intermediate
-utility weights resolve to the real bold face rather than a variable axis.
-Signature faces use block display because a fallback swapping mid-signature
-reads as an animation glitch.
+can override it. Signature faces use block display because a fallback
+swapping mid-signature reads as an animation glitch. They only set the name,
+so they ship as ASCII-subset WOFF2 (`*.latin.woff2`, made from the TTFs with
+`pyftsubset --unicodes=U+0020-007E --flavor=woff2`).
 
 Static gradients should be cross-faded as compositor layers rather than
 interpolated as changing gradient strings. Full-frame filters, large blurred

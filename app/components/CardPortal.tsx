@@ -162,15 +162,10 @@ const scenes: Record<number, Scene> = {
     // square does not have. Where the planet sits inside that frame is
     // Umar's composition — off-centre is fine, and `spin` will carry it
     // round in the arc that implies.
-    //
-    // It has a second requirement for the same reason: the whole planet,
-    // night side included, has to be inside the frame. The frame spins, so
-    // any straight edge in the file turns into view — the planet used to be
-    // cut off by a diagonal through its night side and by the canvas's own
-    // right and bottom edges, and on a phone that drew as a hard black
-    // polygon over the stars. The file is now the original 800px artwork
-    // padded evenly to 960px with the dark side completed as a round disc.
-    src: "/space/earth2.png",
+    // WebP of earth2.png (46 KB against 730 KB), alpha intact. Scene art
+    // is served unoptimized because `tint` masks with the same URL, so the
+    // file on disk is the file on the wire.
+    src: "/space/earth2.webp",
     backdrop: "/space/space.avif",
     // The sky photo is near-black, so `screen` drops its background out and
     // leaves the stars over the card's own gradient — the same reason
@@ -215,7 +210,7 @@ const scenes: Record<number, Scene> = {
     // which would double-expose the cutout against the copy baked into the
     // backdrop. exp3.png is the "8+" mark on the same canvas; it rides the
     // emblem transform instead of the scene one.
-    src: "/exp2.png",
+    src: "/exp2.webp",
     backdrop: "/exp1.png",
     position: "center",
     inset: "inset-0",
@@ -226,7 +221,10 @@ const scenes: Record<number, Scene> = {
     emblem: { src: "/exp3.png", origin: "72% 80%" },
   },
   4: {
-    src: "/space/cosmos.svg",
+    // cosmos.svg rasterised at 2x its own canvas (1484x1462). As SVG it was
+    // 670 KB and 1,700 paths that Chrome parsed on the main thread twice —
+    // once for the <img>, once for the tint mask — while the loader ran.
+    src: "/space/cosmos.webp",
     // The starfield is the place; the galaxy is what crosses it. Same shape
     // as Projects (the ship over earth.jpg), so it replaces the drawn motif
     // and takes the section's overlay back over the top.
@@ -758,6 +756,8 @@ export function CardPortal({
                   alt=""
                   fill
                   loading="eager"
+                  // Kept painted behind the loader, like the US mark below.
+                  data-paint-behind-loader=""
                   sizes="(min-width: 600px) 30vw, 60vw"
                   className={`object-contain object-bottom transition-[filter] duration-700 ease-out ${
                     isExpanded ? "blur-0" : "blur-[5px]"
@@ -783,6 +783,10 @@ export function CardPortal({
                       width={300}
                       height={255}
                       priority
+                      // Painted even while the loader hides the flight (see
+                      // globals.css): it is Home's first image and the page's
+                      // LCP element, so it is ready the moment the sky lifts.
+                      data-paint-behind-loader=""
                       sizes="(min-width: 1024px) 300px, 40vw"
                       // Near-solid. At 40/55% over the old washed-out
                       // backdrop the mark read as a ghost of itself; the
