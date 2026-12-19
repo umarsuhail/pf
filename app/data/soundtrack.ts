@@ -1,31 +1,22 @@
 // The soundtrack, and the contract the autopilot keeps with it.
 //
-// One track covers one journey. The autopilot scales its own leg timings so
-// a tour lasts exactly as long as a track minus LOGO_LEAD_SECONDS, which puts
-// the closing US mark on screen with that much music still to run — the mark
-// appears, the track finishes under it, and the journey ends on both at once.
+// One track, one journey. The tour is flown to this file: the song is the
+// clock (lib/soundtrack-clock.ts) and data/flightBeats.ts says where in it
+// each panel lands, so the closing US mark forms with LOGO_LEAD_SECONDS of
+// music still to run and the journey ends on both at once.
 //
-// **Every file here must be the same length.** A journey is timed against
-// SOUNDTRACK_SECONDS, so a shorter track would end before the mark and a
-// longer one would still be playing after it. CockpitTray checks each file's
-// real duration against this on load and warns if they disagree, because
-// nothing else would tell you — the tour would simply drift.
+// There used to be a second track and a shuffle bag between them. Two songs
+// meant two beat maps to keep measured, a preloader and a bag that only ever
+// mattered on a loop the tour has already finished by. One song the tour is
+// actually cut to is the useful version.
+//
+// CockpitTray checks the file's real duration against SOUNDTRACK_SECONDS on
+// load and warns if they disagree, because nothing else would tell you — the
+// tour would simply drift.
 
-export const SOUNDTRACK_TRACKS = [
-  { src: "/music/tomoon.webm", title: "To The Moon" },
-  { src: "/music/she-break.webm", title: "She Break" },
-] as const;
+export const SOUNDTRACK_SRC = "/music/tomoon.webm";
 
-/** Just the files, for the shuffle bag and the preload. */
-export const SOUNDTRACK_SRCS: readonly string[] = SOUNDTRACK_TRACKS.map(
-  (track) => track.src,
-);
-
-export function soundtrackTitle(src: string) {
-  return SOUNDTRACK_TRACKS.find((track) => track.src === src)?.title ?? "";
-}
-
-/** Measured, not guessed: both files are 80.008s. */
+/** Measured, not guessed: the file is 80.008s. */
 export const SOUNDTRACK_SECONDS = 80.008;
 
 /**

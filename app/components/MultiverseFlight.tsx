@@ -54,6 +54,7 @@ import {
 import {
   getSoundtrackSource,
   getSoundtrackTime,
+  isSoundtrackPending,
 } from "../lib/soundtrack-clock";
 import { flightScrollTo, setFlightSnapPoints } from "../lib/smooth-scroll";
 import TechnologyLayover, { LayoverCaption } from "./TechnologyLayover";
@@ -1514,6 +1515,9 @@ export default function MultiverseFlight() {
       let phaseStarted = 0;
       let phase: "starting" | "travel" | "dwell" = "starting";
       let currentProgress = 0;
+      // The previous frame's timestamp, so a frame spent waiting for the
+      // soundtrack can be taken off the leg's clock rather than spent.
+      let lastFrame = 0;
 
       // Which panel the tour is on, whichever clock is driving it.
       const currentCardIndex = () =>
@@ -1531,6 +1535,7 @@ export default function MultiverseFlight() {
       };
 
       const beginLeg = (now: number) => {
+        lastFrame = now;
         from = currentProgress;
         legMs = legs[index].travelMs;
         travelElapsed = 0;
@@ -1620,6 +1625,21 @@ export default function MultiverseFlight() {
           }
         }
 
+        // The soundtrack has been asked to play and has not answered yet —
+        // usually the file still downloading on a first visit. Hold where we
+        // are and stop the leg's clock, so the flight leaves on the song's
+        // first beat instead of setting off alone and being pulled back to
+        // song time zero when the music arrives. Bounded: CockpitTray clears
+        // the wait if the song neither plays nor fails within a few seconds.
+        const frameMs = lastFrame ? now - lastFrame : 0;
+        lastFrame = now;
+        if (isSoundtrackPending()) {
+          phaseStarted += frameMs;
+          dwellUntil += frameMs;
+          holdCurrentProgress();
+          return;
+        }
+
         if (phase === "dwell") {
           holdCurrentProgress();
           if (now < dwellUntil) return;
@@ -1683,6 +1703,7 @@ export default function MultiverseFlight() {
         } else {
           phaseStarted = now;
         }
+        lastFrame = now;
         raf = requestAnimationFrame(tick);
       };
 

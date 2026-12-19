@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { playTick } from "../lib/tick-sound";
-import { markAutopilotTried, useAutoplayEnabled } from "../lib/visit-history";
+import { useAutoplayEnabled } from "../lib/visit-history";
 
 // The middle of the dial: the autopilot's transport control.
 //
@@ -61,12 +61,15 @@ export default function DialPlayButton({ compact }: { compact: boolean }) {
     // Running means stop. The autopilot's `pause` leaves it armed to resume,
     // which is the right behaviour for a scroll handback but the wrong one
     // for a deliberate press on the transport.
-    window.dispatchEvent(
-      new CustomEvent("flight-autopilot", {
-        detail: { action: running ? "stop" : "start" },
-      }),
-    );
-    if (!running) markAutopilotTried();
+    // Starting goes through the cockpit's prompt (`flight-autopilot-request`)
+    // so the dial and the tray ask the same one question, once per visit.
+    if (running) {
+      window.dispatchEvent(
+        new CustomEvent("flight-autopilot", { detail: { action: "stop" } }),
+      );
+    } else {
+      window.dispatchEvent(new CustomEvent("flight-autopilot-request"));
+    }
     playTick(running ? 0.68 : 0.86, 0.42);
   };
 

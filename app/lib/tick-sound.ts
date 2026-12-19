@@ -1,5 +1,6 @@
 "use client";
 
+import { isSoundOn } from "./sound";
 
 const TICK_SRC = "/music/page.wav";
 const POOL_SIZE = 6;
@@ -63,6 +64,8 @@ function getPool() {
 
 export function playTick(rate = 1, volume = TICK_VOLUME) {
   if (typeof window === "undefined") return;
+  // Silent until the visitor has said yes to sound (see lib/sound.ts).
+  if (!isSoundOn()) return;
   const clips = getPool();
   const clip = clips[cursor];
   cursor = (cursor + 1) % clips.length;
