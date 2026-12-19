@@ -3,6 +3,7 @@ import { locales, type Locale } from "../i18n/config";
 
 export const SITE_URL = "https://umar.website";
 export const PERSON_ID = `${SITE_URL}/#umar`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
 // The name a search result, a shared link and an installed app show for the
 // site as a whole. A recruiter reads it before anything else on the page.
 export const SITE_NAME = "Umar Suhail · Lead Frontend Engineer";
