@@ -34,9 +34,9 @@ const SKILL_META: {
     pattern: /material[-\s]?ui/i,
     icon: "mui",
     group: "Frontend Development",
-    usage: "Themed MUI across Epixel's MLM admin suite so a large component library stayed on-brand.",
+    usage: "Themed MUI across Retyn at Epixel so a large component library stayed on-brand.",
     timeline: [
-      { date: "Nov 2022", version: "Material-UI", note: "At Epixel: themed across the MLM admin suite." },
+      { date: "Nov 2022", version: "Material-UI", note: "At Epixel: themed across Retyn." },
     ],
   },
   {
