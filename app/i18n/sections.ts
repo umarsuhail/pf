@@ -54,7 +54,7 @@ const de: Record<string, CardCopy> = {
   },
   contact: {
     eyebrow: "05 / Kontakt",
-    title: "Du suchst einen Lead Frontend Engineer? Lass uns sprechen.",
+    title: "Du suchst einen Senior oder Lead Frontend Engineer? Lass uns sprechen.",
     description: "Ich bin offen für Senior- und Lead-Frontend-Rollen sowie für Dashboard- und Web-App-Projekte. Ich lebe in Abu Dhabi. Ruf an, schreib eine E-Mail oder eine Nachricht auf LinkedIn – mein Lebenslauf ist einen Klick entfernt.",
     details: ["E-Mail: umarsuhail112@gmail.com", "Telefon: +971 551 912 074", "Telefon: +971 568 323 258", "Telefon: +91 949 765 6243", "LinkedIn: linkedin.com/in/umar-suhail", "GitHub: github.com/umarsuhail", "Instagram: instagram.com/umarsuhail__", "Werte: Innovation, Zusammenarbeit, Exzellenz, Lernen", "Interessen: Cricket, Musik, Fotografie"],
     cta: "Kontakt aufnehmen",
@@ -109,7 +109,7 @@ const ar: Record<string, CardCopy> = {
   },
   contact: {
     eyebrow: "05 / التواصل",
-    title: "تبحث عن مهندس واجهات أمامية قائد؟ لنتحدث.",
+    title: "تبحث عن مهندس واجهات أمامية أول أو قائد؟ لنتحدث.",
     description: "أنا منفتح على أدوار الواجهات الأمامية الأولى والقيادية، وعلى مشاريع لوحات المعلومات وتطبيقات الويب. أقيم في أبوظبي. اتصل بي أو راسلني عبر البريد الإلكتروني أو LinkedIn، وسيرتي الذاتية على بُعد نقرة واحدة.",
     details: ["البريد الإلكتروني: umarsuhail112@gmail.com", "الهاتف: +971 551 912 074", "الهاتف: +971 568 323 258", "الهاتف: +91 949 765 6243", "LinkedIn: linkedin.com/in/umar-suhail", "GitHub: github.com/umarsuhail", "Instagram: instagram.com/umarsuhail__", "القيم: الابتكار والتعاون والتميّز والتعلّم", "الاهتمامات: الكريكيت والموسيقى والتصوير"],
     cta: "تواصل معي",

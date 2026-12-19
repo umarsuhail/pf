@@ -16,7 +16,7 @@ import { LocaleProvider } from "../i18n/LocaleProvider";
 import { isLocale, localeDirection, locales, type Locale } from "../i18n/config";
 import { messages } from "../i18n/messages";
 import { contactMethods } from "../data/sections";
-import { PERSON_ID, SITE_NAME } from "../lib/seo";
+import { jsonLdHtml, PERSON_ID, SITE_NAME, SITE_URL, WEBSITE_ID } from "../lib/seo";
 import { notFound } from "next/navigation";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -182,42 +182,68 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+// Structured data Google reads to tell this Umar Suhail apart from his
+// namesakes (an AI Overview once merged him with a New York banker). Every
+// fact here is one the site already states; `sameAs` ties the page to the
+// profiles that are unmistakably his.
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  "@id": PERSON_ID,
-  name: "Umar Suhail",
-  url: "https://umar.website",
-  sameAs: contactMethods
-    .filter(({ href }) => href.startsWith("https://"))
-    .map(({ href }) => href),
-  jobTitle: "Lead Frontend Engineer",
-  description: messages.en.metadata.description,
-  image: "https://umar.website/images/me-s.jpg",
-  email: "mailto:umarsuhail112@gmail.com",
-  telephone: "+971551912074",
-  worksFor: { "@type": "Organization", name: "Emirates Face Recognition" },
-  hasOccupation: {
-    "@type": "Occupation",
-    name: "Lead Frontend Engineer",
-    occupationLocation: { "@type": "City", name: "Abu Dhabi" },
-    skills: "React, Next.js, TypeScript, Redux Toolkit, Tailwind CSS, Design Systems, Dashboards",
-  },
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Abu Dhabi",
-    addressCountry: "UAE",
-  },
-  knowsAbout: [
-    "Dashboard Development",
-    "React",
-    "Next.js",
-    "TypeScript",
-    "Node.js",
-    "MongoDB",
-    "Frontend Engineering",
-    "UI/UX Design",
-    "Web Development",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": WEBSITE_ID,
+      url: `${SITE_URL}/`,
+      // The name Google shows above the result instead of "umar.website".
+      name: "Umar Suhail",
+      alternateName: [SITE_NAME, "umar.website"],
+      inLanguage: ["en", "de", "ar"],
+      publisher: { "@id": PERSON_ID },
+    },
+    {
+      "@type": "Person",
+      "@id": PERSON_ID,
+      name: "Umar Suhail",
+      givenName: "Umar",
+      familyName: "Suhail",
+      alternateName: ["Umer Suhail", "Omer Suhail", "Umar Sohail"],
+      url: `${SITE_URL}/`,
+      sameAs: contactMethods
+        .filter(({ href }) => href.startsWith("https://"))
+        .map(({ href }) => href),
+      jobTitle: "Senior Frontend Engineer",
+      description: messages.en.metadata.description,
+      image: `${SITE_URL}/images/me-s.jpg`,
+      email: "mailto:umarsuhail112@gmail.com",
+      telephone: "+971551912074",
+      worksFor: {
+        "@type": "Organization",
+        name: "Emirates Face Recognition",
+        address: { "@type": "PostalAddress", addressLocality: "Abu Dhabi", addressCountry: "AE" },
+      },
+      hasOccupation: {
+        "@type": "Occupation",
+        name: "Senior Frontend Engineer",
+        occupationLocation: { "@type": "City", name: "Abu Dhabi" },
+        skills: "React, Next.js, TypeScript, Redux Toolkit, Tailwind CSS, Design Systems, Dashboards",
+      },
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Abu Dhabi",
+        addressRegion: "Abu Dhabi",
+        addressCountry: "AE",
+      },
+      knowsAbout: [
+        "Dashboard Development",
+        "React",
+        "Next.js",
+        "TypeScript",
+        "Node.js",
+        "MongoDB",
+        "Frontend Engineering",
+        "UI/UX Design",
+        "Web Development",
+      ],
+    },
   ],
 };
 
@@ -245,7 +271,7 @@ export default async function RootLayout({
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={jsonLdHtml(jsonLd)}
         />
       </head>
       <body
