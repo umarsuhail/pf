@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Umar Suhail · Lead Frontend Engineer",
+    name: "Umar Suhail · Senior Frontend Engineer",
     short_name: "Umar Suhail",
     description:
-      "Portfolio of Umar Suhail, Lead Frontend Engineer in Abu Dhabi: React, Next.js and TypeScript.",
+      "Portfolio of Umar Suhail, Senior Frontend Engineer in Abu Dhabi: React, Next.js and TypeScript.",
     start_url: "/",
     scope: "/",
     display: "standalone",

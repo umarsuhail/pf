@@ -6,7 +6,7 @@ export const PERSON_ID = `${SITE_URL}/#umar`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 // The name a search result, a shared link and an installed app show for the
 // site as a whole. A recruiter reads it before anything else on the page.
-export const SITE_NAME = "Umar Suhail · Lead Frontend Engineer";
+export const SITE_NAME = "Umar Suhail · Senior Frontend Engineer";
 
 const ogLocales: Record<Locale, string> = { en: "en_US", de: "de_DE", ar: "ar_AE" };
 

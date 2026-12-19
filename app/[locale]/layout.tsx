@@ -210,7 +210,7 @@ const jsonLd = {
       sameAs: contactMethods
         .filter(({ href }) => href.startsWith("https://"))
         .map(({ href }) => href),
-      jobTitle: "Lead Frontend Engineer",
+      jobTitle: "Senior Frontend Engineer",
       description: messages.en.metadata.description,
       image: `${SITE_URL}/images/me-s.jpg`,
       email: "mailto:umarsuhail112@gmail.com",
@@ -222,7 +222,7 @@ const jsonLd = {
       },
       hasOccupation: {
         "@type": "Occupation",
-        name: "Lead Frontend Engineer",
+        name: "Senior Frontend Engineer",
         occupationLocation: { "@type": "City", name: "Abu Dhabi" },
         skills: "React, Next.js, TypeScript, Redux Toolkit, Tailwind CSS, Design Systems, Dashboards",
       },

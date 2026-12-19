@@ -6,7 +6,7 @@ import { join } from "node:path";
 // Slack or email. It has to say who, what and where before anyone clicks, so
 // it carries the role and the stack in plain words rather than the flight's
 // artwork. Every line on it is already stated in app/data/sections.ts.
-export const alt = "Umar Suhail, Lead Frontend Engineer in Abu Dhabi: React, Next.js, TypeScript";
+export const alt = "Umar Suhail, Senior Frontend Engineer in Abu Dhabi: React, Next.js, TypeScript";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -37,7 +37,7 @@ export default async function Image() {
           <div style={{ fontSize: 84, fontWeight: 700, color: "#f8fafc", marginTop: 18, lineHeight: 1.05 }}>
             Umar Suhail
           </div>
-          <div style={{ fontSize: 44, color: "#cbd5e1", marginTop: 14 }}>Lead Frontend Engineer</div>
+          <div style={{ fontSize: 44, color: "#cbd5e1", marginTop: 14 }}>Senior Frontend Engineer</div>
           <div style={{ fontSize: 30, color: "#94a3b8", marginTop: 28, lineHeight: 1.4 }}>
             8+ years · React · Next.js · TypeScript
           </div>

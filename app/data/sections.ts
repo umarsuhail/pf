@@ -292,7 +292,7 @@ export const cards: FlightCard[] = [
   {
     id: "contact",
     eyebrow: "05 / Contact",
-    title: "Hiring a Lead Frontend Engineer? Let's Talk.",
+    title: "Hiring a Senior or Lead Frontend Engineer? Let's Talk.",
     description:
       "I'm open to senior and lead frontend roles, and to dashboard and web-app projects. I'm based in Abu Dhabi. Call, email, or message me on LinkedIn, and my résumé is one click away.",
     details: [
