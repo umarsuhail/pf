@@ -190,7 +190,7 @@ const enAbout: AboutCopy = {
     {
       period: "2022 – 2024",
       title: "Epixel Solutions, Kochi",
-      body: "I led a frontend team of more than five engineers on MLM software, and rebuilt its critical dashboard modules in Next.js.",
+      body: "I led a frontend team of more than five engineers on Retyn, and rebuilt its critical dashboard modules in Next.js.",
     },
     {
       period: "2024 – now",
@@ -345,7 +345,7 @@ const deAbout: AboutCopy = {
     {
       period: "2022 – 2024",
       title: "Epixel Solutions, Kochi",
-      body: "Ich habe ein Frontend-Team mit mehr als fünf Entwicklern für MLM-Software geleitet und deren wichtigste Dashboard-Module in Next.js neu gebaut.",
+      body: "Ich habe ein Frontend-Team mit mehr als fünf Entwicklern für die Plattform Retyn geleitet und deren wichtigste Dashboard-Module in Next.js neu gebaut.",
     },
     {
       period: "2024 – heute",
@@ -500,7 +500,7 @@ const arAbout: AboutCopy = {
     {
       period: "2022 – 2024",
       title: "Epixel Solutions، كوتشي",
-      body: "قدتُ فريق واجهات يضم أكثر من خمسة مهندسين لتطوير برامج MLM، وأعدتُ بناء وحدات لوحة المعلومات الأساسية باستخدام Next.js.",
+      body: "قدتُ فريق واجهات يضم أكثر من خمسة مهندسين لتطوير منصة Retyn، وأعدتُ بناء وحدات لوحة المعلومات الأساسية باستخدام Next.js.",
     },
     {
       period: "2024 – الآن",

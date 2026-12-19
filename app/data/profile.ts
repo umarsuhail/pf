@@ -82,9 +82,9 @@ export const experiences = [
     location: "Kochi, Kerala",
     period: "Nov 2022 - May 2024",
     description:
-      "Led frontend development team building MLM software solutions and enterprise web applications.",
+      "Led the frontend development team building Retyn, a customer relationship platform with tiered access across a three-level hierarchy.",
     achievements: [
-      "Led a frontend team of 5+ engineers on Epixel MLM Software, a SaaS platform serving thousands of concurrent users",
+      "Led a frontend team of 5+ engineers on Retyn, a customer relationship platform serving thousands of concurrent users",
       "Introduced Jenkins CI for linting, unit tests and build checks, cutting regression cycles by ~40%",
       "Rebuilt critical dashboard modules in Next.js (SSR and SSG), improving SEO and time-to-interactive",
       "Mentored junior developers, ran code reviews and set coding standards",

@@ -207,12 +207,12 @@ export const cards: FlightCard[] = [
     eyebrow: "04 / Experience",
     title: "Professional Experience Across UAE and India",
     description:
-      "A track record of delivering impactful frontend solutions across biometric systems, MLM platforms, enterprise web apps, and reusable UI component libraries.",
+      "A track record of delivering impactful frontend solutions across biometric systems, large-scale SaaS platforms, enterprise web apps, and reusable UI component libraries.",
     details: [
       "Emirates Face Recognition, Application Developer, Nov 2024 - Present, Abu Dhabi: AI-powered face recognition systems and enterprise dashboards",
       "EFR: biometric face recognition platform for UAE government and enterprise clients; cut initial bundle size by over 30%; reusable React component library and design tokens",
-      "Epixel Solutions, Development Team Lead, Nov 2022 - May 2024, Kochi: led MLM software and enterprise frontend delivery",
-      "Epixel: led a frontend team of 5+ engineers on a SaaS platform serving thousands of concurrent users; Jenkins CI cut regression cycles by ~40%; mentored developers and set coding standards",
+      "Epixel Solutions, Development Team Lead, Nov 2022 - May 2024, Kochi: led frontend delivery for Retyn, a customer relationship platform",
+      "Epixel: led a frontend team of 5+ engineers on Retyn, a SaaS platform serving thousands of concurrent users; Jenkins CI cut regression cycles by ~40%; mentored developers and set coding standards",
       "Aspire Systems, Software Engineer, Nov 2020 - Oct 2022, Kochi: led the React/Next.js rebuild of a U.S. insurer's legacy application (WCAG 2.1 AA); 80%+ test coverage on core modules",
       "Uvionics Tech India Pvt Ltd, UI Developer, Aug 2018 - Nov 2020, Koratty: industrial IoT dashboards with real-time sensor data, charts and alerts in React",
     ],
@@ -247,7 +247,7 @@ export const cards: FlightCard[] = [
         end: "2024-05",
         location: "Kochi",
         summary:
-          "Led a frontend team of 5+ engineers on Epixel MLM Software, a large-scale SaaS platform serving thousands of concurrent users.",
+          "Led a frontend team of 5+ engineers on Retyn, a large-scale customer relationship platform with tiered access across a three-level hierarchy, serving thousands of concurrent users.",
         highlights: [
           "Introduced Jenkins CI for linting, unit tests and build checks, cutting regression cycles by ~40%.",
           "Owned frontend architecture: Redux Toolkit state, routing conventions and the shared component system.",
