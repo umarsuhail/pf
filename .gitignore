@@ -1,4 +1,8 @@
 node_modules
 .next/
-*png
 .playwright-mcp/
+
+# local env files: keep secrets out of git, but track the template
+.env
+.env.*
+!.env.example

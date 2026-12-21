@@ -4,7 +4,8 @@
     "lib": [
       "dom",
       "dom.iterable",
-      "es2017"
+      "es2017",
+      "webworker"
     ],
     "allowJs": false,
     "skipLibCheck": true,
@@ -37,6 +38,7 @@
     ".next/dev/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "apps"
   ]
 }

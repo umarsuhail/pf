@@ -32,15 +32,17 @@ export default function RevealSection({
     return () => observer.disconnect();
   }, []);
 
-  const Comp = Tag as React.ElementType;
+  const Comp = Tag as unknown as React.FC<
+    React.HTMLAttributes<HTMLElement> & { ref?: React.Ref<HTMLDivElement> }
+  >;
 
   return (
     <Comp
       ref={ref}
       className={`transition-all duration-1000 ease-out ${
         visible
-          ? "translate-y-0 opacity-100 blur-none"
-          : "translate-y-10 opacity-0 blur-md"
+          ? "translate-y-0 opacity-100 "
+          : "translate-y-10 opacity-0 "
       } ${className}`}
       style={{ transitionDelay: `${delay}ms` }}
     >

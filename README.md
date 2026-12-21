@@ -2,6 +2,18 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+### Environment variables
+
+Copy the template and fill in your own values:
+
+```bash
+cp .env.example .env.local
+```
+
+`.env.local` is ignored by git, as is every other `.env.*` file except `.env.example`. Never commit real keys: set them in `.env.local` for local work and in your hosting provider's environment settings for deploys. `.env.example` lists every variable the app reads and says which ones are optional.
+
+### Run it
+
 First, run the development server:
 
 ```bash
