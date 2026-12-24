@@ -24,6 +24,11 @@ import {
 // declared an interest in the tour but has not started it yet. Anything
 // asked later is asked over the top of a flight already in motion.
 //
+// It is also the one permission the site asks for. Pressing play here is
+// the visitor's yes to sound (lib/sound.ts) and, where they pick it, to full
+// screen, both inside the same press, and the answer is kept for the visit:
+// later starts from the tray or the dial go straight to the tour.
+//
 // It reads and writes the preferences directly rather than taking them as
 // props: they live in cookies, every control here is a cookie's own
 // checkbox, and routing them through CockpitTray would only add a copy that
@@ -97,11 +102,10 @@ export default function AutopilotPrompt({
               id="autopilot-prompt-copy"
               className="relative z-10 mx-auto mt-2 max-w-[36ch] text-xs leading-5 text-slate-300/80"
             >
-              The tour flies the whole route on its own, in time with the
-              music. Scroll at any point and you have the controls back.
-              {canFullscreen
-                ? " Full screen hands it the whole display; staying in the window leaves your tabs and toolbar where they are."
-                : ""}
+              Under two minutes: the whole route, flown on its own
+              and cut to the music. Playing turns sound on for this visit;
+              mute it any time from the top bar. Scroll and you have the
+              controls back.
             </p>
 
             <div className="relative z-10 mt-5 flex flex-col gap-4 border-t border-white/10 pt-4 text-left">
@@ -143,7 +147,7 @@ export default function AutopilotPrompt({
                 onClick={() => onLaunch(canFullscreen)}
                 className="min-h-11 rounded-full border border-sky-200/35 bg-sky-200/15 px-5 text-xs font-semibold uppercase tracking-[0.22em] text-sky-50 transition-colors hover:bg-sky-200/25"
               >
-                {canFullscreen ? "Full screen" : "Fly the tour"}
+                {canFullscreen ? "Full screen" : "Play the tour"}
               </button>
               {/* Where fullscreen is unavailable this would be the same
                   action as the button above it, so it goes away rather than
@@ -154,7 +158,7 @@ export default function AutopilotPrompt({
                   onClick={() => onLaunch(false)}
                   className="min-h-11 rounded-full border border-white/15 px-5 text-xs font-semibold uppercase tracking-[0.22em] text-slate-300 transition-colors hover:border-white/25 hover:text-sky-100"
                 >
-                  Stay in this window
+                  In this window
                 </button>
               )}
             </div>
