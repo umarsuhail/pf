@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, motion, useMotionValue, useTransform } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
 import ParticleLogo from "./HeroLogo";
 import SignatureName from "./SignatureName";
@@ -12,21 +12,23 @@ import {
   type StarSeed,
 } from "../lib/starfield";
 import { useLocale } from "../i18n/LocaleProvider";
-import { LOADER_MARKER_ATTR, setLoaderPhase } from "../lib/loader-phase";
+import {
+  LOADER_MARKER_ATTR,
+  loaderHoldCount,
+  setLoaderPhase,
+} from "../lib/loader-phase";
+import {
+  assemblyProgress,
+  createSettleTracker,
+  LOGO_WAIT_MS,
+} from "../lib/loader-settle";
 
 const SHATTER_S = 1.7;
 const HANDOFF_FADE_MS = 220;
 
-const GATES = [
-  { id: "cabin", label: "Cabin systems" },
-  { id: "instruments", label: "Instruments" },
-  { id: "starchart", label: "Star chart" },
-] as const;
-
-const FILL_MS = 1800;
-const MAX_SPEED = 100 / FILL_MS;
-const HOLD_FORMED_MS = 1200;
-const MAX_WAIT_MS = 6000;
+// The screen-reader stages: the fonts in, every asset loaded, then Home
+// settled behind the mark.
+const STAGES = 3;
 
 function markSizeFor() {
   if (typeof window === "undefined") return 280;
@@ -74,87 +76,88 @@ export default function PageLoader() {
   const [ready, setReady] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [formed, setFormed] = useState(false);
+  const logoReadyRef = useRef<(() => void) | null>(null);
+  const logoReadyEarlyRef = useRef(0);
+  const handleLogoReady = useCallback(() => {
+    if (logoReadyRef.current) logoReadyRef.current();
+    else logoReadyEarlyRef.current = performance.now();
+  }, []);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
 
-    const startedAt = performance.now();
-    let reached = 0;
-    let shown = 0;
-    let last = startedAt;
-    let formedAt = 0;
     let raf = 0;
     let cancelled = false;
+    let last = performance.now();
+    let pageLoaded = document.readyState === "complete";
+    let fontsReady = !document.fonts;
+    let logoReadyAt = logoReadyEarlyRef.current;
+    let formedAt = 0;
+    let tracker: ReturnType<typeof createSettleTracker> | null = null;
     let namedStage = -1;
 
-    const pass = () => {
-      if (cancelled) return;
-      reached = Math.min(GATES.length, reached + 1);
+    const onLoad = () => {
+      pageLoaded = true;
     };
+    if (!pageLoaded) window.addEventListener("load", onLoad, { once: true });
+    document.fonts?.ready.then(
+      () => {
+        fontsReady = true;
+      },
+      () => {
+        fontsReady = true;
+      },
+    );
+
+    // The mark's own clock starts when us2.png has been sampled into
+    // particles, so the assembly is always seen from its first particle.
+    const onLogoReady = () => {
+      if (!logoReadyAt) logoReadyAt = performance.now();
+    };
+    logoReadyRef.current = onLogoReady;
+    const logoFailsafe = window.setTimeout(onLogoReady, LOGO_WAIT_MS);
 
     const tick = (now: number) => {
-      const dt = Math.min(now - last, 50);
+      if (cancelled) return;
+      const dt = now - last;
       last = now;
 
-      const target = (reached / GATES.length) * 100;
-      const step = Math.min(MAX_SPEED, (target - shown) * 0.008) * dt;
-      shown = Math.min(target, shown + step);
-      const value = shown >= 99.9 ? 1 : shown / 100;
+      const value = logoReadyAt ? assemblyProgress(now - logoReadyAt) : 0;
       progress.set(value);
 
-      const atStage = Math.min(GATES.length, Math.floor(shown / (100 / GATES.length)));
-      if (atStage !== namedStage) {
-        namedStage = atStage;
-        setStage(atStage);
+      if (value === 1 && !formedAt) {
+        // Whole. From here the mark holds and sparkles while the work that
+        // was kept out of its way (the starfield, the cockpit, the first
+        // paint of the flight) starts behind it.
+        formedAt = now;
+        tracker = createSettleTracker(now);
+        setLoaderPhase("formed");
+        setFormed(true);
       }
 
-      if (reached === GATES.length && value === 1) {
-        if (!formedAt) {
-          formedAt = now;
-          setLoaderPhase("formed");
-          setFormed(true);
-        }
-        if (now - formedAt >= HOLD_FORMED_MS) {
-          setReady(true);
-          return;
-        }
+      const holds = loaderHoldCount();
+      const atStage =
+        Number(fontsReady) + Number(pageLoaded) + Number(Boolean(formedAt) && holds === 0);
+      if (atStage !== namedStage) {
+        namedStage = atStage;
+        setStage(Math.min(STAGES, atStage));
+      }
+
+      if (tracker && tracker.frame(now, dt, { pageLoaded, fontsReady, holds })) {
+        setReady(true);
+        return;
       }
       raf = requestAnimationFrame(tick);
     };
-
-    const onDomReady = () => pass();
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", onDomReady, { once: true });
-    } else {
-      pass();
-    }
-
-    if (document.fonts) {
-      document.fonts.ready.then(pass, pass);
-    } else {
-      pass();
-    }
-
-    const onLoad = () => pass();
-    if (document.readyState === "complete") {
-      pass();
-    } else {
-      window.addEventListener("load", onLoad, { once: true });
-    }
-
-    const failsafe = window.setTimeout(() => {
-      if (cancelled) return;
-      reached = GATES.length;
-    }, MAX_WAIT_MS);
 
     raf = requestAnimationFrame(tick);
 
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
-      window.clearTimeout(failsafe);
-      document.removeEventListener("DOMContentLoaded", onDomReady);
+      window.clearTimeout(logoFailsafe);
       window.removeEventListener("load", onLoad);
+      logoReadyRef.current = null;
       document.body.style.overflow = "";
     };
   }, [progress]);
@@ -269,6 +272,7 @@ export default function PageLoader() {
           particleCount={particleCountFor(markSize)}
           disperseStrength={Math.round(markSize * 1.5)}
           className="absolute inset-0 h-full w-full"
+          onReady={handleLogoReady}
         />
       </div>
 

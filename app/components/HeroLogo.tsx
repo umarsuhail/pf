@@ -73,6 +73,9 @@ type ParticleLogoProps = {
     shatterInto?: StarSeed[];
 
     gatherFromStars?: boolean;
+
+    /** Called once the logo has been sampled into particles and drawn. */
+    onReady?: () => void;
 };
 
 type FormControls = { formIn: () => void; formOut: () => void };
@@ -131,10 +134,16 @@ export default function ParticleLogo({
     shatter,
     shatterInto,
     gatherFromStars = false,
+    onReady,
 }: ParticleLogoProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const controlsRef = useRef<FormControls | null>(null);
     const lastAppliedActiveRef = useRef<boolean | undefined>(undefined);
+    const onReadyRef = useRef(onReady);
+
+    useEffect(() => {
+        onReadyRef.current = onReady;
+    }, [onReady]);
 
     const mouseRef = useRef({
         x: 0,
@@ -1130,6 +1139,7 @@ export default function ParticleLogo({
             if (destroyed) return;
 
             draw();
+            onReadyRef.current?.();
 
             if (progress) {
                 visible = true;

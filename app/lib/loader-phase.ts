@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 // Where the opening panel (PageLoader) is, published so the rest of the app
 // can keep its own start-up work out of the loader's way.
@@ -64,4 +64,62 @@ export function useLoaderPhaseAtLeast(target: LoaderPhase) {
     () => loaderPhaseAtLeast(target),
     () => false,
   );
+}
+
+// Start-up work that begins in the formed hold can keep the mark up until it
+// is done, so it lands behind the whole mark rather than on Home's first
+// seconds (see loader-settle.ts). Take a hold when the work starts and call
+// the returned release when it has finished and drawn; releasing twice is
+// harmless. Once the mark is shattering, a hold is a no-op.
+const holds = new Set<symbol>();
+
+export function holdLoader(): () => void {
+  if (typeof window === "undefined" || loaderPhaseAtLeast("shattering")) {
+    return () => {};
+  }
+  const token = Symbol("loader-hold");
+  holds.add(token);
+  return () => {
+    holds.delete(token);
+  };
+}
+
+export function loaderHoldCount() {
+  return holds.size;
+}
+
+/** Calls `fn` after `frames` animation frames, so a release follows a paint. */
+export function afterFrames(frames: number, fn: () => void) {
+  let left = frames;
+  let raf = 0;
+  const step = () => {
+    if (--left <= 0) fn();
+    else raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(raf);
+}
+
+/**
+ * Holds the mark while `active` and until `load` (a module-level function,
+ * so it is stable) has resolved and a couple of frames have been drawn
+ * after it: for lazy chunks that mount in the formed hold.
+ */
+export function useHoldLoaderFor(active: boolean, load: () => Promise<unknown>) {
+  useEffect(() => {
+    if (!active) return;
+    const release = holdLoader();
+    let cancelled = false;
+    let stopFrames = () => {};
+    load()
+      .catch(() => undefined)
+      .then(() => {
+        if (!cancelled) stopFrames = afterFrames(2, release);
+      });
+    return () => {
+      cancelled = true;
+      stopFrames();
+      release();
+    };
+  }, [active, load]);
 }
