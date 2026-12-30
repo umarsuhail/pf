@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 
-import { useLoaderPhaseAtLeast } from "../lib/loader-phase";
+import { useHoldLoaderFor, useLoaderPhaseAtLeast } from "../lib/loader-phase";
 import { useNavigatorUi } from "../lib/navigator-ui";
 import LanguageSwitcher from "./LanguageSwitcher";
 
@@ -17,6 +17,22 @@ const RouteMap = dynamic(() => import("./RouteMap"), { ssr: false });
 const SoundPrompt = dynamic(() => import("./SoundPrompt"), { ssr: false });
 const QuickContact = dynamic(() => import("./QuickContact"), { ssr: false });
 
+// The same modules again, for the loader's hold: the bundler hands both the
+// one chunk, so the mark waits for exactly what the cockpit mounts. The
+// imports stay written out inside dynamic() above, where next/dynamic
+// expects them.
+const loadCockpitCommon = () => [
+  import("./ScrollSound"),
+  import("./CockpitTray"),
+  import("./AutopilotStartToast"),
+  import("./SoundPrompt"),
+  import("./QuickContact"),
+];
+const loadCockpitWithDial = () =>
+  Promise.all([...loadCockpitCommon(), import("./ScrollDial")]);
+const loadCockpitWithRouteMap = () =>
+  Promise.all([...loadCockpitCommon(), import("./RouteMap")]);
+
 export default function ChromeBeforeMain() {
   // One navigator at a time. Both write the same navigation events, so the
   // flight never learns which is mounted — and only one is, so the gradient
@@ -28,6 +44,12 @@ export default function ChromeBeforeMain() {
   // loader stutter on its first second; during the formed hold it costs a
   // frame or two of an image that is holding still.
   const cockpitReady = useLoaderPhaseAtLeast("formed");
+  // The mark holds until every piece has arrived and mounted, so none of
+  // them lands on Home's first seconds.
+  useHoldLoaderFor(
+    cockpitReady,
+    navigatorUi === "cylinder" ? loadCockpitWithRouteMap : loadCockpitWithDial,
+  );
 
   return (
     <>

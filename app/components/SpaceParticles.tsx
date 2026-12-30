@@ -24,7 +24,7 @@ import {
   type StarfieldGatherDetail,
   type StarfieldSeedDetail,
 } from "../lib/starfield";
-import { useLoaderPhaseAtLeast } from "../lib/loader-phase";
+import { afterFrames, holdLoader, useLoaderPhaseAtLeast } from "../lib/loader-phase";
 
 const PARTICLE_COUNT = 620;
 const INITIAL_PARTICLES = 240;
@@ -116,6 +116,8 @@ export default function SpaceParticles() {
     if (behindLoader) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
+    // The mark holds until the field has compiled and drawn (see warmUp).
+    const releaseLoader = holdLoader();
 
     const isMobile = window.innerWidth <= MOBILE_BREAKPOINT;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -538,9 +540,41 @@ export default function SpaceParticles() {
 
       renderer.render(scene, camera);
     };
+    // Compile every program the field will ever use, and upload its
+    // textures, while the mark is still holding. The glaze point starts
+    // hidden, so a plain first render would leave its program (additive
+    // blending, its own texture) to be compiled the first time a glaze
+    // starts, a few seconds into Home, as a long frame in the middle of the
+    // first panel.
+    let stopWarmFrames = () => {};
+    let warmCancelled = false;
+    const warmUp = async () => {
+      if (material.map) renderer.initTexture(material.map);
+      renderer.initTexture(glazeTexture);
+      // compile() walks every object, hidden ones included, so the glaze's
+      // program is built here too.
+      try {
+        if (typeof renderer.compileAsync === "function") {
+          await renderer.compileAsync(scene, camera);
+        } else {
+          renderer.compile(scene, camera);
+        }
+      } catch {
+        // A failed warm-up only means the first render compiles instead.
+      }
+      if (warmCancelled) return;
+      // Two frames: the first real render, then one more to be sure it was
+      // presented before the mark lets go.
+      stopWarmFrames = afterFrames(2, releaseLoader);
+    };
+
     animate(0);
+    void warmUp();
 
     return () => {
+      warmCancelled = true;
+      stopWarmFrames();
+      releaseLoader();
       cancelAnimationFrame(rafId);
       window.removeEventListener(STARFIELD_SEED_EVENT, handleSeed);
       window.removeEventListener("flight-loop-rush", handleLoopRush);

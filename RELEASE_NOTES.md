@@ -1,5 +1,10 @@
 # Release notes
 
+## 2026-12-30
+
+### The sparkling mark covers loading, and Home opens smoothly
+- The US mark on the opening screen now forms in full on its own and stays whole and sparkling until the site has finished loading and Home has settled behind it, then bursts into the stars. The starfield's shaders, the cockpit and the assistant are all ready before Home is shown.
+
 ## 2026-12-18 (later)
 
 ### The Skills card's planet is round again
