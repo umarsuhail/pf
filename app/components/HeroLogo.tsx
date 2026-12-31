@@ -121,7 +121,7 @@ const CLICK_FLASH_MS = 170;
 const CLICK_SPARK_MS = 560;
 
 export default function ParticleLogo({
-    src = "/images/us2.png",
+    src = "/images/us.png",
     className = "",
     particleCount = 760,
     speed = 1,

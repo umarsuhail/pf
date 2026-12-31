@@ -10,6 +10,7 @@ export const skills = [
   { name: "Redux", level: "Expert" },
   { name: "Node.js", level: "Intermediate" },
   { name: "Material-UI", level: "Expert" },
+  { name: "Figma", level: "Expert" },
   { name: "Git", level: "Intermediate" },
 ];
 

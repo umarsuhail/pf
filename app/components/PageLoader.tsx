@@ -56,7 +56,7 @@ export default function PageLoader() {
   // once HeroLogo's effect runs after hydration, the sky photo only after
   // style recalc. The particles cannot start until us2.png has decoded, so
   // it is the loader's real critical resource, not the JS.
-  preload("/images/us2.png", { as: "image", fetchPriority: "high" });
+  preload("/images/us.png", { as: "image", fetchPriority: "high" });
   preload("/bg2.jpg", { as: "image", fetchPriority: "high" });
 
   const { messages } = useLocale();

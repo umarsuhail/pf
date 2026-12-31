@@ -21,6 +21,7 @@ import ExpandableText from "./ExpandableText";
 import NarratedText from "./NarratedText";
 import { NARRATION_SPANS, narrationSegments } from "../data/narration";
 import SpaceParticles from "./SpaceParticles";
+import { DAWN_GLOW, DAWN_SKY, DEPARTURE_SKY } from "../data/flightSky";
 import ShootingStars from "./ShootingStars";
 import ParticleLogo from "./HeroLogo";
 import SignatureName from "./SignatureName";
@@ -139,8 +140,7 @@ const SPACE_REGIONS: SpaceRegion[] = [
   {
     id: "departure",
     at: 0,
-    background:
-      "radial-gradient(130% 90% at 50% -15%, rgba(186,230,253,0.3) 0%, rgba(56,189,248,0.16) 32%, rgba(12,74,110,0.1) 58%, transparent 78%), linear-gradient(180deg, #05263f 0%, #021421 100%)",
+    background: DEPARTURE_SKY,
     drift: -3,
   },
   {
@@ -179,10 +179,6 @@ const SPACE_REGIONS: SpaceRegion[] = [
     drift: -18,
   },
 ];
-
-const DAWN_SKY = "linear-gradient(180deg, #070a18 0%, #11143a 52%, #0d1830 100%)";
-const DAWN_GLOW =
-  "radial-gradient(75% 55% at 50% 100%, rgba(45,212,191,0.26) 0%, rgba(20,150,160,0.14) 38%, rgba(14,116,144,0.05) 62%, transparent 80%)";
 
 function SpaceRegionLayer({
   region,
@@ -1928,7 +1924,7 @@ export default function MultiverseFlight() {
             }}
           >
             <ParticleLogo
-              src="/images/us2.png"
+              src="/images/us.png"
               size={endMarkSize}
               particleCount={endParticleCount}
               disperseStrength={Math.round(endMarkSize * 1.06)}

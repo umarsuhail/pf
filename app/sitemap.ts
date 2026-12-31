@@ -3,7 +3,7 @@ import { cards } from "./data/sections";
 import { locales } from "./i18n/config";
 import { languageAlternates, SITE_URL } from "./lib/seo";
 
-const paths = ["", "/dashboards", "/about", ...cards.map((card) => `/${card.id}`)];
+const paths = ["", "/dashboards", "/about", "/new-year", ...cards.map((card) => `/${card.id}`)];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return paths.flatMap((path) =>

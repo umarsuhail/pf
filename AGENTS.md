@@ -139,7 +139,7 @@ particles in the middle of it, Umar's signature (`SignatureName`, the same
 one that closes the flight) arriving under it as the last particles land — drawn by the same
 engine (`HeroLogo.tsx`) as the mark the flight closes on. The assembly runs
 on its own clock (`ASSEMBLE_MS` in `app/lib/loader-settle.ts`), started when
-us2.png has been sampled into particles, so the mark is always seen whole and
+
 never stuck half-built on a slow connection. Once it is whole it holds,
 sparkling, until the page behind it has settled: the window `load` event,
 the fonts, every start-up hold released (`holdLoader` in

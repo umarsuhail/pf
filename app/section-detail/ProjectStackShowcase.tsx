@@ -89,7 +89,7 @@ export function ProjectStackShowcase({ projects }: { projects: Project[] }) {
         />
         <div className="absolute inset-[17%]">
           <Image
-            src="/images/us2.png"
+            src="/images/us.png"
             alt="US2 portfolio mark"
             fill
             sizes="(max-width: 1024px) 54vw, 17rem"
