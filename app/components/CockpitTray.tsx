@@ -9,7 +9,7 @@ import { NARRATION_SPANS } from "../data/narration";
 import {
   SOUNDTRACK_LENGTH_TOLERANCE,
   SOUNDTRACK_SECONDS,
-  SOUNDTRACK_SRCS,
+  SOUNDTRACK_SRC,
 } from "../data/soundtrack";
 import {
   DEFAULT_MISSION_THEME,
@@ -19,8 +19,14 @@ import {
   type MissionTheme,
 } from "../lib/mission-theme";
 import { toggleNavigatorUi, useNavigatorUi } from "../lib/navigator-ui";
-import { clearSoundtrackClock, setSoundtrackClock } from "../lib/soundtrack-clock";
+import { allowSound, isSoundAllowed, setSoundMuted } from "../lib/sound";
 import {
+  clearSoundtrackClock,
+  setSoundtrackClock,
+  setSoundtrackPending,
+} from "../lib/soundtrack-clock";
+import {
+  markAutopilotTried,
   shouldOfferAutoplayToggle,
   shouldSkipIntro,
 } from "../lib/visit-history";
@@ -55,10 +61,34 @@ const offFlightPages = [
 const CONSOLE_OPEN = { duration: 0.42, ease: [0.22, 1, 0.36, 1] } as const;
 const CONSOLE_CLOSE = { duration: 0.24, ease: [0.4, 0, 1, 1] } as const;
 
-// The list and the length contract both live in data/soundtrack.ts, because
+// The file and the length contract both live in data/soundtrack.ts, because
 // the autopilot has to read the same numbers to stay in sync with them.
-const MAIN_TRACKS = SOUNDTRACK_SRCS;
 const TARGET_VOLUME = 0.42;
+// How long the tour will hold still for the soundtrack to start before it
+// gives up and flies on its own clock. Long enough for a first download on
+// a slow connection, short enough that a stalled one is not a frozen page.
+const SOUNDTRACK_WAIT_MS = 4000;
+// The visitor's answer to the tour prompt, for the rest of the session. One
+// question per visit: after it, every start, from the tray or the dial, goes
+// straight to the tour with the same choice.
+const TOUR_CHOICE_KEY = "pf_tour_choice";
+
+function canFullscreen() {
+  return (
+    typeof document !== "undefined" &&
+    typeof document.documentElement.requestFullscreen === "function" &&
+    !document.fullscreenElement
+  );
+}
+
+function readTourChoice(): "fullscreen" | "window" | null {
+  try {
+    const stored = sessionStorage.getItem(TOUR_CHOICE_KEY);
+    return stored === "fullscreen" || stored === "window" ? stored : null;
+  } catch {
+    return null;
+  }
+}
 
 const NOTCH_EAR = 14;
 function notchEarStyle(corner: "top right" | "top left") {
@@ -148,7 +178,7 @@ export default function CockpitTray() {
   const [isPaused, setIsPaused] = useState(false);
   const [leg, setLeg] = useState(-1);
   const [track, setTrack] = useState<"intro" | "main" | null>(null);
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(() => !isSoundAllowed());
   const [missionTheme, setMissionTheme] = useState<MissionTheme>(() => {
     if (typeof window === "undefined") return DEFAULT_MISSION_THEME;
     try {
@@ -165,18 +195,7 @@ export default function CockpitTray() {
   const narrationRef = useRef<HTMLAudioElement>(null);
   const spanIndexRef = useRef(0);
   const mainRef = useRef<HTMLAudioElement>(null);
-  // Never played. It exists only to pull the upcoming file into the HTTP
-  // cache while the current one is still going, so swapping `src` on the
-  // real element is near-instant instead of a silent gap. Alternating two
-  // *playback* elements would be truly gapless, but the volume ramp targets
-  // mainRef specifically — one preloader keeps that logic untouched.
-  const preloadRef = useRef<HTMLAudioElement>(null);
-  // Remaining picks. Refilled, reshuffled, when it empties.
-  const trackBagRef = useRef<string[]>([]);
-  const lastTrackRef = useRef<string | null>(null);
-  // One warm per track. `timeupdate` fires several times a second and the
-  // element loops, so without this the preload would be re-issued forever.
-  const warmedRef = useRef(false);
+  const pendingTimerRef = useRef(0);
   const levelsRef = useRef({ intro: 0, main: 0 });
   const rampRef = useRef(0);
 
@@ -241,44 +260,6 @@ export default function CockpitTray() {
 
   useEffect(() => () => cancelAnimationFrame(rampRef.current), []);
 
-  // Fisher-Yates over a copy. The bag always plays both tracks before it is
-  // refilled, and the seam check prevents the last track of one bag from
-  // becoming the first track of the next.
-  const takeNextTrack = useCallback(() => {
-    if (!trackBagRef.current.length) {
-      const bag = [...MAIN_TRACKS];
-      for (let i = bag.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [bag[i], bag[j]] = [bag[j], bag[i]];
-      }
-      // Avoid a repeat across the seam between two bags.
-      if (bag.length > 1 && bag[bag.length - 1] === lastTrackRef.current) {
-        [bag[bag.length - 1], bag[0]] = [bag[0], bag[bag.length - 1]];
-      }
-      trackBagRef.current = bag;
-    }
-    const next = trackBagRef.current.pop() ?? MAIN_TRACKS[0];
-    lastTrackRef.current = next;
-    return next;
-  }, []);
-
-  /** Warms whatever is up next without playing it. */
-  const warmNextTrack = useCallback(() => {
-    const preloader = preloadRef.current;
-    if (!preloader) return;
-    // Peek at the bag without consuming it. An empty bag means the next
-    // journey will refill and reshuffle, and which track wins is not decided
-    // yet — nothing to warm, and the switch is rare enough to afford a load.
-    const upcoming = trackBagRef.current[trackBagRef.current.length - 1];
-    if (!upcoming || preloader.src.endsWith(upcoming)) return;
-    preloader.src = upcoming;
-    preloader.load();
-  }, []);
-
-  // Warmed part-way through rather than at track start: at start it would
-  // compete for bandwidth with the track actually playing, which is the one
-  // the listener is waiting on. By 40% the current file is comfortably
-  // buffered and the next journey is still minutes away.
   // The autopilot times a whole tour against SOUNDTRACK_SECONDS, so a file
   // of a different length silently desynchronises the closing mark. Nothing
   // else would surface that — the tour would just end early or late.
@@ -294,15 +275,6 @@ export default function CockpitTray() {
       );
     }
   }, []);
-
-  const onMainTimeUpdate = useCallback(() => {
-    if (warmedRef.current) return;
-    const main = mainRef.current;
-    if (!main || !Number.isFinite(main.duration) || !main.duration) return;
-    if (main.currentTime / main.duration < 0.4) return;
-    warmedRef.current = true;
-    warmNextTrack();
-  }, [warmNextTrack]);
 
   const runRamp = useCallback(() => {
     cancelAnimationFrame(rampRef.current);
@@ -343,13 +315,16 @@ export default function CockpitTray() {
     if (!main || !main.paused) return;
 
     main.volume = 0;
-    // The src is chosen here, not during render: Math.random() in a component
-    // body is non-deterministic and Next refuses to prerender it — the same
-    // thing that broke the career timeline on `new Date()`. handOverToMain
-    // only ever runs from a gesture, so there is nothing to prerender.
-    const src = takeNextTrack();
-    main.src = src;
-    warmedRef.current = false;
+    if (!main.src.endsWith(SOUNDTRACK_SRC)) main.src = SOUNDTRACK_SRC;
+    main.currentTime = 0;
+    // The flight holds on Home until this settles, so it leaves on the first
+    // beat of the song rather than a second or two before it.
+    setSoundtrackPending(true);
+    window.clearTimeout(pendingTimerRef.current);
+    pendingTimerRef.current = window.setTimeout(
+      () => setSoundtrackPending(false),
+      SOUNDTRACK_WAIT_MS,
+    );
     void main
       .play()
       .then(() => {
@@ -357,40 +332,16 @@ export default function CockpitTray() {
         // Published only once the element is really playing: the flight
         // reads this as its clock, and a src that was set but refused would
         // hand it a time that never advances.
-        setSoundtrackClock(main, src);
+        setSoundtrackClock(main, SOUNDTRACK_SRC);
         levelsRef.current = { intro: 0, main: TARGET_VOLUME };
         runRamp();
       })
-      .catch(() => setTrack(null));
-  }, [runRamp, takeNextTrack]);
-
-  // One track per journey, not per track-length.
-  //
-  // The element loops, so a single track covers a whole pass of the flight
-  // however long that pass takes — someone who lingers in the toolkit hears
-  // the same piece throughout rather than a cut halfway down the corridor.
-  // The track only changes when the flight itself wraps back to the origin,
-  // which `flight-loop-rush` announces (see runLoop in MultiverseFlight).
-  const advanceJourneyTrack = useCallback(() => {
-    const main = mainRef.current;
-    // Nothing playing means the visitor never started the tour; the next one
-    // to start will draw from the bag on its own.
-    if (!main || main.paused) return;
-    const src = takeNextTrack();
-    main.src = src;
-    warmedRef.current = false;
-    main.volume = levelsRef.current.main;
-    void main
-      .play()
-      .then(() => setSoundtrackClock(main, src))
-      .catch(() => setTrack(null));
-  }, [takeNextTrack]);
-
-  useEffect(() => {
-    window.addEventListener("flight-loop-rush", advanceJourneyTrack);
-    return () =>
-      window.removeEventListener("flight-loop-rush", advanceJourneyTrack);
-  }, [advanceJourneyTrack]);
+      .catch(() => {
+        setSoundtrackPending(false);
+        setTrack(null);
+      })
+      .finally(() => window.clearTimeout(pendingTimerRef.current));
+  }, [runRamp]);
 
   // The dial's chapter skip, once the flight is flying to the music: the
   // tour follows the song, so skipping a beat means moving the song.
@@ -494,6 +445,7 @@ export default function CockpitTray() {
   }, [audioReady, startAudio]);
 
   const stopAudio = useCallback(() => {
+    window.clearTimeout(pendingTimerRef.current);
     clearSoundtrackClock();
     levelsRef.current = { intro: 0, main: 0 };
     runRamp();
@@ -516,15 +468,28 @@ export default function CockpitTray() {
       .catch(() => {});
   }, [runRamp, track]);
 
-  const toggleMute = useCallback(() => {
-    const next = !isMuted;
+  // One switch for every sound on the site. Before the visitor has said yes
+  // to sound this *is* the yes — the same permission the tour asks for, from
+  // the other place someone would look for it.
+  const applyMuted = useCallback((next: boolean) => {
     setIsMuted(next);
     if (narrationRef.current) narrationRef.current.muted = next;
     if (mainRef.current) mainRef.current.muted = next;
     window.dispatchEvent(
       new CustomEvent("flight-sound-mute", { detail: { muted: next } }),
     );
-  }, [isMuted]);
+  }, []);
+
+  const toggleMute = useCallback(() => {
+    if (!isSoundAllowed()) {
+      allowSound();
+      applyMuted(false);
+      return;
+    }
+    const next = !isMuted;
+    setSoundMuted(next);
+    applyMuted(next);
+  }, [applyMuted, isMuted]);
 
   useEffect(() => {
     window.addEventListener("flight-sound-toggle", toggleMute);
@@ -558,14 +523,22 @@ export default function CockpitTray() {
   const [askLaunch, setAskLaunch] = useState(false);
   const fullscreenChoiceRef = useRef(false);
 
-  const canFullscreen = () =>
-    typeof document !== "undefined" &&
-    typeof document.documentElement.requestFullscreen === "function" &&
-    !document.fullscreenElement;
 
   const launchAutopilot = useCallback(
     (useFullscreen: boolean) => {
       fullscreenChoiceRef.current = useFullscreen;
+      try {
+        sessionStorage.setItem(TOUR_CHOICE_KEY, useFullscreen ? "fullscreen" : "window");
+      } catch {
+        /* storage blocked: the prompt simply asks again next time */
+      }
+      // Starting the tour is the yes to sound. It has to be recorded before
+      // the launch event below, which plays the narration in this gesture.
+      // A mute the visitor chose later in the visit is left alone.
+      if (!isSoundAllowed()) {
+        allowSound();
+        applyMuted(false);
+      }
       // Audio is armed by the launch event now (see onLaunch), which covers
       // this path and the dial's alike. Calling it here as well restarted
       // the narration from span zero a frame after it had already begun.
@@ -583,7 +556,7 @@ export default function CockpitTray() {
         new CustomEvent("flight-autopilot", { detail: { action: "start" } }),
       );
     },
-    [enterFullscreen, isFlightRoute, localizedHref, router],
+    [applyMuted, enterFullscreen, isFlightRoute, localizedHref, router],
   );
 
   const toggleAutopilot = useCallback(() => {
@@ -604,12 +577,38 @@ export default function CockpitTray() {
       return;
     }
 
-    // Opened whether or not fullscreen is available: the prompt carries the
-    // journey's settings now, so skipping it on a browser that cannot go
-    // fullscreen would hide them from exactly the visitors with the least
-    // room to spare.
+    // Asked once per visit. Opened whether or not fullscreen is available:
+    // the prompt is where sound is agreed to and the journey's settings
+    // live, so skipping it on a browser that cannot go fullscreen would hide
+    // them from exactly the visitors with the least room to spare.
+    const choice = readTourChoice();
+    if (choice) {
+      launchAutopilot(choice === "fullscreen" && canFullscreen());
+      return;
+    }
+    const main = mainRef.current;
+    // Fetch the song while the visitor reads the prompt, so the tour is not
+    // left holding on Home waiting for it once they press play.
+    if (main && !main.src) {
+      main.preload = "auto";
+      main.src = SOUNDTRACK_SRC;
+    }
     setAskLaunch(true);
-  }, [isPaused, isRunning, isFlightRoute, resumeAudio, enterFullscreen]);
+  }, [isPaused, isRunning, isFlightRoute, resumeAudio, enterFullscreen, launchAutopilot]);
+
+  // The dial's play button asks here rather than starting the flight itself,
+  // so both ways in share one prompt and one remembered answer. Dispatched
+  // synchronously from the press, so fullscreen and play() still count as
+  // the visitor's own gesture.
+  const toggleAutopilotRef = useRef(toggleAutopilot);
+  useEffect(() => {
+    toggleAutopilotRef.current = toggleAutopilot;
+  });
+  useEffect(() => {
+    const onRequest = () => toggleAutopilotRef.current();
+    window.addEventListener("flight-autopilot-request", onRequest);
+    return () => window.removeEventListener("flight-autopilot-request", onRequest);
+  }, []);
 
   useEffect(() => {
     const onState = (event: Event) => {
@@ -625,6 +624,10 @@ export default function CockpitTray() {
       setIsRunning(running);
       setIsPaused(paused);
       setLeg(running || paused ? (detail?.index ?? -1) : -1);
+      // Recorded once the tour is actually flying, which is after the launch
+      // has already decided whether to play the narration. Marking it at the
+      // press would make a first-time visitor skip the intro they came for.
+      if (running) markAutopilotTried();
       if (paused) {
         pauseAudio();
       } else if (!running) {
@@ -710,17 +713,14 @@ export default function CockpitTray() {
         onTimeUpdate={onNarrationProgress}
         onEnded={onNarrationEnded}
       />
-      {/* `loop` is deliberate: a journey has no fixed length, so the track
-          has to outlast whatever pace the visitor takes. The next one is
-          drawn when the flight wraps, not when the file ends. */}
+      {/* `loop` keeps the song going under a paused or lingering tour; the
+          tour itself ends a beat before the file does. */}
       <audio
         ref={mainRef}
         preload="none"
         loop
         onLoadedMetadata={onMainMetadata}
-        onTimeUpdate={onMainTimeUpdate}
       />
-      <audio ref={preloadRef} preload="auto" aria-hidden="true" />
 
       <AnimatePresence initial={false}>
         {isOpen && (

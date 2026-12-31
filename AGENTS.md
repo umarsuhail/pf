@@ -137,10 +137,16 @@ than as chrome. It opens on a night sky with the Milky Way laid diagonally
 across it, turning very slowly, and the `US` mark assembles itself out of
 particles in the middle of it, Umar's signature (`SignatureName`, the same
 one that closes the flight) arriving under it as the last particles land — drawn by the same
-engine (`HeroLogo.tsx`) as the mark the flight closes on. The assembly is not
-on a timer: it is driven by real loading milestones (markup parsed, fonts
-ready, every asset loaded) through HeroLogo's `progress` input, so the mark is
-exactly as complete as the page is. Once it is whole it holds for a beat, then shatters: the particles burst
+engine (`HeroLogo.tsx`) as the mark the flight closes on. The assembly runs
+on its own clock (`ASSEMBLE_MS` in `app/lib/loader-settle.ts`), started when
+us2.png has been sampled into particles, so the mark is always seen whole and
+never stuck half-built on a slow connection. Once it is whole it holds,
+sparkling, until the page behind it has settled: the window `load` event,
+the fonts, every start-up hold released (`holdLoader` in
+`app/lib/loader-phase.ts`), then a run of frames with no long one. Only then
+does it shatter, so the shatter and Home's first seconds have the main thread
+to themselves (`MIN_FORMED_MS` and `MAX_SETTLE_MS` bound the hold). Then it
+shatters: the particles burst
 outward past the camera, and the ones that survive settle as the starfield
 (`SpaceParticles`) the whole flight is flown through. That is not a lookalike
 crossfade — the loader hands their exact positions to the field
@@ -156,8 +162,12 @@ While the mark assembles, it has the main thread to itself.
 shattering, done). Until the mark has formed, the flight behind the opaque sky
 is not painted (`data-loader-covering`, in `globals.css`), and the starfield,
 the cockpit chrome and HoloChat are not built. They start in the formed hold,
-where the mark is holding still. Anything new that does start-up work behind
-the loader should wait for `useLoaderPhaseAtLeast("formed")` as well.
+where the mark is holding still, and each keeps the mark up until it is done:
+the starfield compiles every shader it will use (the glaze's included, which
+used to compile a few seconds into Home) and uploads its textures, and the
+cockpit and HoloChat chunks arrive and mount (`useHoldLoaderFor`). Anything
+new that does start-up work behind the loader should wait for
+`useLoaderPhaseAtLeast("formed")` and take a hold for it as well.
 
 The flight closes the same loop from the other end. The closing mark forms
 out of the stars on screen (`gatherFromStars` on its ParticleLogo, the

@@ -16,15 +16,31 @@
 
 let element: HTMLAudioElement | null = null;
 let source: string | null = null;
+// True from the moment the soundtrack is asked to play until it either plays
+// or is refused. The tour holds still for it: on a first visit the file is
+// still downloading when the flight would leave Home, and a flight that set
+// off on its own clock and was then yanked back to song time zero is the
+// jump this exists to prevent.
+let pending = false;
+
+export function setSoundtrackPending(next: boolean) {
+  pending = next;
+}
+
+export function isSoundtrackPending() {
+  return pending;
+}
 
 export function setSoundtrackClock(el: HTMLAudioElement, src: string) {
   element = el;
   source = src;
+  pending = false;
 }
 
 export function clearSoundtrackClock() {
   element = null;
   source = null;
+  pending = false;
 }
 
 /** Which file is playing — the key into the beat maps. */

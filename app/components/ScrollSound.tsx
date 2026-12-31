@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isSoundOn } from "../lib/sound";
 import { primeTicks, playTick, registerForUnlock } from "../lib/tick-sound";
 
 const TICK_DISTANCE = 45;
@@ -68,6 +69,11 @@ export default function ScrollSound() {
 
       if (velocity >= FAST_VELOCITY) {
         accumulated = 0;
+        // Silent until the visitor has said yes to sound (lib/sound.ts).
+        if (!isSoundOn()) {
+          if (burstPlaying) stopBurst();
+          return;
+        }
         if (!burstPlaying) {
           burstPlaying = true;
           burst.currentTime = 0;

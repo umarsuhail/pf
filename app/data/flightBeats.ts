@@ -45,30 +45,7 @@ export type TrackBeats = {
 };
 
 export const TRACK_BEATS: Record<string, TrackBeats> = {
-  // 130.1 bpm, 1.845s bars, 8-bar phrases. The track builds for 14s, runs a
-  // steady body to ~48, breaks down, and drops hardest at 50 into a
-  // sustained final third.
-  //
-  // The build is the approach to the first billboard. The body is the
-  // toolkit — nineteen tools, one bar each, which is why the radar run is
-  // exactly nineteen bars long and ends on the breakdown. Projects arrives
-  // on the drop at 50.20, the loudest moment in the track, which is the
-  // panel where another crew passes. The last three section changes carry
-  // Experience, Contact and the closing mark.
-  "/music/she-break.webm": {
-    bpm: 130.1,
-    bar: 1.845,
-    skills: 9.89,
-    toolsFrom: 14.16,
-    toolsTo: 47.37,
-    projects: 50.2,
-    experience: 55.96,
-    contact: 61.35,
-    closing: 68.41,
-    travel: { skills: 9.89, tool: 0.95, projects: 1.93, panel: 2.77, closing: 3.69 },
-  },
-
-  // 87.3 bpm, 2.749s bars. A different shape: strong from the first bar,
+  // 87.3 bpm, 2.749s bars. Strong from the first bar,
   // lifts at 25, dips at 45 and again at 66, and saves its largest section
   // for 68 to the end. The mark forms on that last lift with eleven seconds
   // of music under it.
