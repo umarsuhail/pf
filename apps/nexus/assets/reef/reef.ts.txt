@@ -1,0 +1,278 @@
+/* The sea bed round the foot of the stream: sand, two rocky outcrops, and loose pebbles.
+   Their shapes come from public/models/stones.bin: see scripts/pack-stones.mjs. */
+
+import { Program } from './gl'
+import { noise, terrain } from './shaders'
+
+/** Rock groups: x and z from the stream, size of the main rock, and how many lie with it.
+    Two outcrops frame the view and the middle stays open for the fish. */
+const HEAPS = [
+  [-9, -1, 3.1, 9],
+  [9.5, -2.5, 3.4, 9],
+  [-5.2, -8.5, 1.7, 6],
+  [5.5, -10, 2, 6],
+  [-12.5, 3.5, 2.2, 5],
+  [12, 4, 1.9, 5],
+]
+const PEBBLES = 90
+
+/** The fish swim round these: x and z from the stream, radius, and height above the floor. */
+export const rocks = HEAPS.map(([x, z, size]) => ({ x, z, radius: size * 1.25, top: size * 1.15 }))
+
+/** Caustics, the light of the stream, and the murk: the same for sand and rock. */
+const water = `
+uniform vec3 uCam, uLight; uniform float uFade, uTime;
+float web(vec2 p){
+  float a = sin(p.x * 3.1 + uTime * .9 + sin(p.y * 2.3 - uTime * .6) * 1.7);
+  float b = sin(p.y * 3.7 - uTime * .7 + sin(p.x * 2.9 + uTime * .5) * 1.5);
+  return pow(1. - abs(a * b), 5.);
+}
+vec4 underwater(vec3 skin, vec3 n, vec3 w){
+  vec3 l = vec3(uLight.x, w.y + 5., uLight.z) - w; float ld = length(l); l /= ld;
+  float key = max(dot(n, l), 0.) * 70. / (40. + ld * ld);
+  float above = .5 + .5 * n.y;
+  vec3 c = skin * (vec3(.05, .09, .19) + vec3(.22, .42, .72) * above * above + vec3(.55, .75, 1.) * key);
+  c += skin * web(w.xz * .9 + w.y * .4) * above * above * vec3(.35, .65, .9);
+  float d = distance(uCam, w);
+  float clear = exp(-max(d - 9., 0.) * .085);
+  c = mix(vec3(.006, .022, .085), pow(c, vec3(1. / 2.2)), clear);
+  float a = smoothstep(0., .6, uFade) * smoothstep(1.2, 3.2, d) * smoothstep(36., 24., d);
+  return vec4(c * a, a);
+}`
+
+const bedVert = `
+in vec2 aPos; in float aShade;
+uniform mat4 uView, uProj; uniform vec3 uFoot;
+out vec3 vW; out float vShade;
+${noise}${terrain}
+void main(){
+  vec2 p = uFoot.xz + aPos;
+  // A little under the ground line, so the roots of the stream still lie on top.
+  vW = vec3(p.x, ground(p) - .1, p.y); vShade = aShade;
+  gl_Position = uProj * uView * vec4(vW, 1.);
+}`
+
+const bedFrag = `
+in vec3 vW; in float vShade; out vec4 o;
+${noise}${water}
+/* Ripples the current leaves in sand, with grit on them. */
+float sand(vec2 p){
+  float ripple = sin(p.y * 4.2 + p.x * 1.1 + fbm(p * .35) * 9.);
+  return ripple * .045 + fbm(p * 2.4) * .12;
+}
+void main(){
+  vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
+  if(n.y < 0.) n = -n;
+  float h = sand(vW.xz);
+  n = normalize(n - vec3(sand(vW.xz + vec2(.05, 0.)) - h, 0., sand(vW.xz + vec2(0., .05)) - h) / .05);
+  vec3 skin = mix(vec3(.21, .15, .08), vec3(.56, .41, .22), fbm(vW.xz * .45));
+  skin *= .8 + .45 * noise(vW.xz * 16.);
+  // Shell grit, and the dark that gathers under rocks.
+  skin += vec3(.5, .46, .38) * step(.955, noise(vW.xz * 9. + 3.));
+  o = underwater(skin * vShade, n, vW);
+}`
+
+const vert = `
+in vec3 aPos; in vec3 aNormal;
+uniform mat4 uView, uProj; uniform vec4 uPlace; uniform float uTurn, uLift;
+out vec3 vN, vW, vP; out float vFoot;
+${noise}${terrain}
+void main(){
+  // uPlace: x, z, size, and a seed that shapes and tints each stone.
+  float c = cos(uTurn), s = sin(uTurn);
+  mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c);
+  vec3 squash = vec3(1., .85 + .45 * uPlace.w, 1.);
+  // Knock the pebble shapes about, so that they break up into crags.
+  vec3 q = aPos * 1.9 + uPlace.w * 17.;
+  float knock = noise(q.xy) + noise(q.yz + 5.) + noise(q.zx + 11.) - 1.5;
+  vec3 p = turn * (aPos * squash * (1. + knock * .42)) * uPlace.z;
+  float floorAt = ground(uPlace.xy);
+  vec3 w = vec3(uPlace.x, floorAt + uLift, uPlace.y) + p;
+  vW = w; vN = turn * (aNormal / squash); vP = aPos * 2.3 + uPlace.w * 9.; vFoot = w.y - floorAt;
+  gl_Position = uProj * uView * vec4(w, 1.);
+}`
+
+const frag = `
+in vec3 vN, vW, vP; in float vFoot; out vec4 o;
+${noise}${water}
+/* Height of the pitted surface, sampled on three planes so no face is stretched. */
+float bumps(vec3 p){ return (fbm(p.xy * 2.6) + fbm(p.yz * 2.6 + 7.) + fbm(p.zx * 2.6 + 13.)) / 3.; }
+void main(){
+  float h = bumps(vP);
+  vec3 slope = (vec3(bumps(vP + vec3(.06,0,0)), bumps(vP + vec3(0,.06,0)), bumps(vP + vec3(0,0,.06))) - h) / .06;
+  // Mostly the flat faces of the broken shape, softened by the model's own curve.
+  vec3 face = normalize(cross(dFdx(vW), dFdy(vW)));
+  if(dot(face, uCam - vW) < 0.) face = -face;
+  vec3 n = normalize(mix(normalize(vN), face, .6));
+  n = normalize(n - (slope - n * dot(slope, n)) * 1.3);
+  float speck = noise(vP.xy * 14. + vP.z * 9.);
+  vec3 rock = mix(vec3(.04, .03, .022), vec3(.42, .30, .20), smoothstep(.3, .68, h)) * (.6 + .8 * speck);
+  // Weed and crusts on what faces up.
+  float grown = smoothstep(.35, .85, n.y) * smoothstep(.44, .62, fbm(vP.xz * 1.6 + 4.));
+  rock = mix(rock, mix(vec3(.05, .10, .03), vec3(.20, .07, .09), step(.55, noise(vP.xz * .9))) * (.5 + speck), grown);
+  // Dark where rock meets sand.
+  rock *= .25 + .75 * smoothstep(-.1, .9, vFoot);
+  o = underwater(rock, n, vW);
+}`
+
+type Shape = { vao: WebGLVertexArrayObject; count: number }
+type Stone = { shape: number; place: number[]; turn: number; lift: number }
+
+export class Reef {
+  private program: Program
+  private sand: Program
+  private bed?: Shape
+  private shapes: Shape[] = []
+  private stones: Stone[] = []
+  private dead = false
+
+  constructor(private gl: WebGL2RenderingContext) {
+    this.program = new Program(gl, vert, frag)
+    this.sand = new Program(gl, bedVert, bedFrag)
+    this.load().catch((error) => console.warn('Stones not loaded.', error))
+  }
+
+  destroy() {
+    this.dead = true
+  }
+
+  private async load() {
+    const reply = await fetch('/models/stones.bin')
+    if (!reply.ok) throw new Error(`stones.bin answered ${reply.status}`)
+    const file = await reply.arrayBuffer()
+    if (this.dead) return
+    const words = new Uint16Array(file)
+    let at = 1
+    for (let n = 0; n < words[0]; n++) {
+      const [vertices, indices] = [words[at], words[at + 1]]
+      const packed = new Int16Array(file, (at + 2) * 2, vertices * 3)
+      const index = words.subarray(at + 2 + vertices * 3, at + 2 + vertices * 3 + indices)
+      this.shapes.push(this.upload(packed, index))
+      at += 2 + vertices * 3 + indices
+    }
+    this.stones = this.scatter(this.shapes.length)
+    this.bed = this.buildBed(window.innerWidth < 700 ? 110 : 220)
+  }
+
+  private upload(packed: Int16Array, index: Uint16Array): Shape {
+    // Position then normal for every vertex.
+    const data = new Float32Array(packed.length * 2)
+    for (let i = 0; i < packed.length; i += 3) for (let k = 0; k < 3; k++) data[i * 2 + k] = packed[i + k] / 32767
+    for (let i = 0; i < index.length; i += 3) {
+      const [a, b, c] = [index[i] * 6, index[i + 1] * 6, index[i + 2] * 6]
+      const u = [0, 1, 2].map((k) => data[b + k] - data[a + k])
+      const v = [0, 1, 2].map((k) => data[c + k] - data[a + k])
+      const face = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+      for (const vertex of [a, b, c]) face.forEach((x, k) => (data[vertex + 3 + k] += x))
+    }
+    const { gl } = this
+    const vao = gl.createVertexArray()!
+    gl.bindVertexArray(vao)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
+    for (const [name, offset] of [['aPos', 0], ['aNormal', 12]] as const) {
+      const loc = this.program.attribute(name)
+      gl.enableVertexAttribArray(loc)
+      gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 24, offset)
+    }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW)
+    gl.bindVertexArray(null)
+    return { vao, count: index.length }
+  }
+
+  /** The same reef on every visit. */
+  private scatter(shapes: number): Stone[] {
+    let seed = 7
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    const stone = (x: number, z: number, size: number, lift: number): Stone => ({
+      shape: Math.floor(random() * shapes),
+      place: [x, z, size, random()],
+      turn: random() * Math.PI * 2,
+      lift,
+    })
+    const heaps = HEAPS.flatMap(([x, z, size, count]) =>
+      Array.from({ length: count }, (_, i) => {
+        if (!i) return stone(x, z, size, size * 0.2)
+        // The next few lean high against the main rock; the rest tumble round its foot.
+        const high = i < 3
+        const angle = random() * Math.PI * 2
+        const out = size * (high ? 0.45 + random() * 0.3 : 0.9 + random() * 0.8)
+        const part = size * (high ? 0.45 + random() * 0.25 : 0.18 + random() * 0.3)
+        return stone(x + Math.cos(angle) * out, z + Math.sin(angle) * out * 0.7, part, high ? size * (0.35 + random() * 0.4) : part * 0.15)
+      }),
+    )
+    const pebbles = Array.from({ length: PEBBLES }, () => {
+      const size = 0.07 + random() ** 3 * 0.35
+      return stone((random() - 0.5) * 28, -13 + random() * 22, size, size * 0.15)
+    })
+    return [...heaps, ...pebbles]
+  }
+
+  /** A sheet of sand that follows the ground, shaded where stones stand on it. */
+  private buildBed(cells: number): Shape {
+    const across = cells + 1
+    const data = new Float32Array(across * across * 3)
+    for (let j = 0; j < across; j++)
+      for (let i = 0; i < across; i++) {
+        const x = (i / cells - 0.5) * 70
+        const z = -30 + (j / cells) * 46
+        let light = 1
+        for (const { place: [sx, sz, size] } of this.stones) {
+          const far = ((x - sx) ** 2 + (z - sz) ** 2) / (size * size * 1.2)
+          if (far < 6) light *= 1 - 0.6 * Math.exp(-far)
+        }
+        data.set([x, z, light], (j * across + i) * 3)
+      }
+    const index = new Uint32Array(cells * cells * 6)
+    for (let j = 0, n = 0; j < cells; j++)
+      for (let i = 0; i < cells; i++, n += 6) {
+        const a = j * across + i
+        index.set([a, a + across, a + 1, a + 1, a + across, a + across + 1], n)
+      }
+    const { gl } = this
+    const vao = gl.createVertexArray()!
+    gl.bindVertexArray(vao)
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
+    for (const [name, size, offset] of [['aPos', 2, 0], ['aShade', 1, 8]] as const) {
+      const loc = this.sand.attribute(name)
+      gl.enableVertexAttribArray(loc)
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 12, offset)
+    }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW)
+    gl.bindVertexArray(null)
+    return { vao, count: index.length }
+  }
+
+  /** `at` is the foot of the stream. Writes depth, so fish drawn afterwards pass behind the stones. */
+  draw(shared: Record<string, number | number[] | Float32Array>, at: number[], well: number[], deep: number, straight: number, fade: number) {
+    if (!this.stones.length || fade < 0.01) return
+    const { gl } = this
+    gl.enable(gl.DEPTH_TEST)
+    gl.depthMask(true)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    const scene = { ...shared, uLight: at, uFoot: at, uWell: well, uDeep: deep, uStraight: straight, uFade: fade }
+    if (this.bed) {
+      this.sand.use(scene)
+      gl.bindVertexArray(this.bed.vao)
+      gl.drawElements(gl.TRIANGLES, this.bed.count, gl.UNSIGNED_INT, 0)
+    }
+    for (const stone of this.stones) {
+      const [x, z, size, tint] = stone.place
+      this.program.use({
+        ...scene,
+        uPlace: [at[0] + x, at[2] + z, size, tint],
+        uTurn: stone.turn,
+        uLift: stone.lift,
+      })
+      const shape = this.shapes[stone.shape]
+      gl.bindVertexArray(shape.vao)
+      gl.drawElements(gl.TRIANGLES, shape.count, gl.UNSIGNED_SHORT, 0)
+    }
+    gl.bindVertexArray(null)
+    gl.disable(gl.DEPTH_TEST)
+    gl.blendFunc(gl.ONE, gl.ONE)
+  }
+}

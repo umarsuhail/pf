@@ -1,0 +1,67 @@
+/* Everything you are likely to change lives in this file.
+   The figure in the About scene is chosen in the studio, at /studio. */
+
+export type Project = {
+  title: string
+  /** One line, shown beside the screen. */
+  summary: string
+  /** Short facts, shown beside the screen. */
+  facts: { label: string; value: string }[]
+  /** The case study. Add an entry to make it longer. */
+  story: { heading: string; text: string }[]
+  stack: string[]
+  /** Optional link to the live project. */
+  href?: string
+  /** Glow and border colour of the project's screen, as [r, g, b] from 0 to 1. */
+  tint: [number, number, number]
+  /** Optional screenshot in /public, e.g. '/work/courier.jpg' (about 1600 x 960).
+      Without one, the screen is plain glass with the title on it. */
+  image?: string
+}
+
+export const site = {
+  /** Lies under water in the opening scene. Short words look best. */
+  wordmark: 'NEX.US',
+  name: 'NEX.US',
+  title: 'by Umar Suhail',
+  description:
+    'Senior frontend engineer in Abu Dhabi. React, Next.js and TypeScript for dashboards, multi-tenant platforms and real-time products.',
+  url: 'https://www.umar.website',
+
+  /** Optional photo in /public, e.g. '/portrait.jpg', used when no model is chosen in the studio.
+      Use a face lit against a dark background. */
+  portrait: '' as string,
+
+  hero: { button: 'Dive in', hint: 'or scroll to go deeper' },
+
+  about: {
+    heading: 'I build the screens that busy systems are run from.',
+    body: 'Dashboards, multi-tenant platforms and live monitoring, from the architecture down to the last interaction. I have led a frontend team and set the standards it shipped by. This page is real-time 3D, drawn without a 3D library.',
+    facts: [
+      { label: 'Based in', value: 'Abu Dhabi' },
+      { label: 'Building since', value: '2018' },
+      { label: 'Open to', value: 'Senior and lead roles' },
+    ],
+    skills: [
+      'React, Next.js, TypeScript',
+      'Frontend architecture',
+      'Dashboards and live data',
+      'Design systems and UI',
+      'Real-time 3D and shaders',
+    ],
+  },
+
+  /** Empty, so the site has no Work section. The projects are in parked.ts: move a block
+      here and the section, its menu entry and the dives between projects come back. */
+  projects: [] as Project[],
+
+  contact: {
+    heading: 'Need someone to own the frontend?',
+    body: 'I am open to senior and lead roles. Tell me what you are building.',
+    email: 'umarsuhail112@gmail.com',
+    links: [
+      { label: 'LinkedIn', href: 'https://linkedin.com/in/umar-suhail' },
+      { label: 'Resume (PDF)', href: 'https://www.umar.website/umar-suhail-resume-2026.pdf' },
+    ],
+  },
+}

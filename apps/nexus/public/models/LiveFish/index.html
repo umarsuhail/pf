@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Little Reef</title>
+<style>
+body{margin:0;background:radial-gradient(ellipse at 40% -20%,#99f7e6,transparent 55%),linear-gradient(#23b7c1,#047c9c 46%,#003150 100%);height:100dvh;overflow:hidden;color:white;font:15px system-ui}
+body:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 6%,#baffff12 7%,transparent 10% 16%,#baffff1c 18%,transparent 22%);mask-image:linear-gradient(black,transparent 77%)}
+i{position:absolute;border-radius:50%;background:#cdffff40;animation:rise linear infinite;bottom:-20px;box-shadow:0 0 5px #fff3}
+@keyframes rise{to{transform:translate(38px,-110vh)}}
+live-fish{position:absolute;inset:0 0 7%;height:93%}
+nav{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);display:flex;background:#00213499;padding:5px;border-radius:30px;border:1px solid #ffffff38;white-space:nowrap}
+button{border:none;color:inherit;background:none;font:600 clamp(12px,2.6vw,14px) system-ui;padding:10px clamp(7px,2vw,17px);border-radius:28px;cursor:pointer}
+button:hover{background:#ffffff20}button[aria-pressed=true]{background:#e1fff8;color:#02465c}
+body:has([paused]) i{animation-play-state:paused}
+</style>
+<body><live-fish></live-fish><nav><button aria-pressed="true" data-id="">All</button><button data-id="Goldfish">Goldfish</button><button data-id="BlueTang">Blue tang</button><button data-id="Clownfish">Clownfish</button><button id="play">Pause</button></nav>
+<script src="fish.js"></script>
+<script>
+const tank=document.querySelector('live-fish')
+for(let i=0;i<85;i++){
+ let dot=document.createElement('i'),size=1+Math.random()**4*6
+ dot.style.cssText='left:'+Math.random()*97+'%;width:'+size+'px;height:'+size+'px;animation-duration:'+(12+Math.random()*30)+'s;animation-delay:-'+Math.random()*45+'s'
+ document.body.prepend(dot)
+}
+document.querySelectorAll('[data-id]').forEach(btn=>btn.onclick=()=>{
+ document.querySelector('[aria-pressed=true]').setAttribute('aria-pressed','false')
+ btn.setAttribute('aria-pressed','true');tank.setAttribute('fish',btn.dataset.id)
+})
+function toggle(){play.textContent=tank.toggleAttribute('paused')?'Play':'Pause'}
+play.onclick=toggle
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)toggle()
+</script></body></html>

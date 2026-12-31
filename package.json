@@ -12,17 +12,21 @@
     "dev": "next dev",
     "dev:portfolio": "next dev",
     "dev:ats": "npm run dev --workspace=@pf/ats-resume-studio",
+    "dev:nexus": "npm run dev --workspace=@pf/nexus",
     "build": "next build",
     "build:portfolio": "next build",
     "build:ats": "npm run build --workspace=@pf/ats-resume-studio",
+    "build:nexus": "npm run build --workspace=@pf/nexus",
     "start": "next start",
     "start:portfolio": "next start",
+    "start:nexus": "npm run start --workspace=@pf/nexus",
     "start:ats": "npm run start --workspace=@pf/ats-resume-studio",
     "lint": "eslint",
     "test:card-fit": "node --test scripts/test-card-fit.mjs",
     "test:earth-art": "node --test scripts/test-earth-art.mjs",
     "test:loader-settle": "node --test scripts/test-loader-settle.mjs",
-    "lint:ats": "npm run lint --workspace=@pf/ats-resume-studio"
+    "lint:ats": "npm run lint --workspace=@pf/ats-resume-studio",
+    "test:nexus": "npm run test --workspace=@pf/nexus"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.59",

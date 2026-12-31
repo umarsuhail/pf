@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Its own app with its own conventions; it came without a lint setup.
+    "apps/nexus/**",
   ]),
 ]);
 
