@@ -1,8 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 
 import { useHoldLoaderFor, useLoaderPhaseAtLeast } from "../lib/loader-phase";
+import { stripLocale } from "../i18n/config";
 import { useNavigatorUi } from "../lib/navigator-ui";
 import LanguageSwitcher from "./LanguageSwitcher";
 
@@ -38,6 +40,10 @@ export default function ChromeBeforeMain() {
   // flight never learns which is mounted — and only one is, so the gradient
   // ids they share inside the transport button cannot collide.
   const navigatorUi = useNavigatorUi();
+  // The navigator steers the flight: its stops are the panels of `/`. On a
+  // detail or off-flight page it has nothing to point at and sits over the
+  // content, so it is only drawn on the flight itself.
+  const isFlightRoute = stripLocale(usePathname()) === "/";
   // The cockpit is all behind the loader until the mark has formed, and
   // nobody can scroll or click until it shatters. Fetching, evaluating and
   // mounting it while the particles were still assembling is what made the
@@ -62,7 +68,7 @@ export default function ChromeBeforeMain() {
           <AutopilotStartToast />
           <SoundPrompt />
           <QuickContact />
-          {navigatorUi === "cylinder" ? <RouteMap /> : <ScrollDial />}
+          {isFlightRoute && (navigatorUi === "cylinder" ? <RouteMap /> : <ScrollDial />)}
         </>
       ) : null}
     </>

@@ -204,7 +204,7 @@ export function SectionContent({
               <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
                 <div className="detail-glow pointer-events-none absolute inset-0 rounded-full" />
                 <div className="detail-line relative aspect-square w-full overflow-hidden rounded-[2rem] border">
-                  <Image src="/images/me-s.jpg" alt="Umar Suhail" fill className="object-cover" />
+                  <Image src="/images/umar-suhail.jpg" alt="Umar Suhail" fill className="object-cover" />
                 </div>
                 {[
                   { title: "UI Engineering", detail: "Design Systems", pos: "-left-4 top-8 sm:-left-8" },

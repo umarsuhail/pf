@@ -214,7 +214,7 @@ const jsonLd = {
         .map(({ href }) => href),
       jobTitle: "Senior Frontend Engineer",
       description: messages.en.metadata.description,
-      image: `${SITE_URL}/images/me-s.jpg`,
+      image: `${SITE_URL}/images/umar-suhail.jpg`,
       email: "mailto:umarsuhail112@gmail.com",
       telephone: "+971551912074",
       worksFor: {

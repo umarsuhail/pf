@@ -17,7 +17,7 @@ import {
 } from "../../section-detail/OffFlightPage";
 
 const PATH = "/about";
-const PORTRAIT = { url: "/images/me-s.jpg", width: 750, height: 1000 };
+const PORTRAIT = { url: "/images/umar-suhail.jpg", width: 480, height: 480 };
 
 type Props = { params: Promise<{ locale: string }> };
 

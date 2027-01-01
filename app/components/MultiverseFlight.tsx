@@ -73,6 +73,7 @@ import {
   sectionProgressMap,
   type FlightCard,
 } from "../data/sections";
+import { NEXUS_PATH } from "../data/nexus";
 import { useLocale } from "../i18n/LocaleProvider";
 
 const HOME_HEADLINE_HOLD_MS = 2800;
@@ -215,7 +216,13 @@ function SpaceRegionLayer({
   );
 }
 
+// The toolkit is not a card but it is a place: the radar holds at reading
+// distance from the first tool's stop. Skills' "Next" flies there, not on to
+// Projects, or it passes the whole layover at speed.
+const TOOLKIT_TARGET_ID = "toolkit";
+
 function getNavTargetProgress(targetId: string) {
+  if (targetId === TOOLKIT_TARGET_ID) return TECHNOLOGY_FOCUS_STOPS[0]?.progress;
   const index = cards.findIndex((c) => c.id === targetId);
   if (index === -1) return sectionProgressMap[targetId];
   return getCardSlotProgress(index);
@@ -327,10 +334,24 @@ function RotatingHomeHeadline({
   );
 }
 
-// The two pages off the flight, each reached from the panel it belongs to.
-const OFF_FLIGHT_LINKS: Record<string, { path: string; label: "aboutMe" | "needDashboard" }> = {
-  home: { path: "/about", label: "aboutMe" },
-  projects: { path: "/dashboards", label: "needDashboard" },
+// The pages off the flight, each reached from the panel it belongs to.
+// `zone` marks a link into another app served on this domain (Nexus, see
+// next.config.ts): it has no locale prefix and must be a plain <a>, because
+// Next's <Link> would try to soft-navigate into a route this app does not have.
+type OffFlightLink = {
+  path: string;
+  label: "aboutMe" | "needDashboard" | "nexus";
+  zone?: boolean;
+};
+const OFF_FLIGHT_LINKS: Record<string, OffFlightLink[]> = {
+  home: [
+    { path: NEXUS_PATH, label: "nexus", zone: true },
+    { path: "/about", label: "aboutMe" },
+  ],
+  projects: [
+    { path: NEXUS_PATH, label: "nexus", zone: true },
+    { path: "/dashboards", label: "needDashboard" },
+  ],
 };
 
 function BillboardCard({
@@ -595,7 +616,7 @@ function BillboardCard({
     hasAutoExpandedHomeRef.current = false;
   }, [originVisit]);
 
-  const offFlightLink = OFF_FLIGHT_LINKS[card.id];
+  const offFlightLinks = OFF_FLIGHT_LINKS[card.id] ?? [];
   const layerWillChange = isResizing ? "auto" : "transform";
 
   return (
@@ -812,16 +833,20 @@ function BillboardCard({
               >
                 {card.cta}
               </Link>
-              {offFlightLink && (
-                <Link
-                  href={localizedHref(offFlightLink.path)}
-                  className={`flight-card-accent inline-flex min-h-11 items-center font-semibold underline underline-offset-4 ${
-                    isMobile ? "text-xs" : "text-sm"
-                  }`}
-                >
-                  {messages.flight[offFlightLink.label]}
-                </Link>
-              )}
+              {offFlightLinks.map((link) => {
+                const linkClass = `flight-card-accent inline-flex min-h-11 items-center font-semibold underline underline-offset-4 ${
+                  isMobile ? "text-xs" : "text-sm"
+                }`;
+                return link.zone ? (
+                  <a key={link.path} href={link.path} className={linkClass}>
+                    {messages.flight[link.label]}
+                  </a>
+                ) : (
+                  <Link key={link.path} href={localizedHref(link.path)} className={linkClass}>
+                    {messages.flight[link.label]}
+                  </Link>
+                );
+              })}
               {card.id === "home" && (
                 <Link
                   href={localizedHref("/contact")}
@@ -861,9 +886,13 @@ function BillboardCard({
             index={index}
             scrollYProgress={smoothScrollProgress}
             align={card.align}
-            targetId={targetCard.id}
+            targetId={card.id === "skills" ? TOOLKIT_TARGET_ID : targetCard.id}
             actionLabel={actionLabel}
-            ariaLabel={`${messages.flight.flyTo} ${targetCard.eyebrow.replace(/^\d+\s*\/\s*/, "")}`}
+            ariaLabel={`${messages.flight.flyTo} ${
+              card.id === "skills"
+                ? messages.flight.toolkit
+                : targetCard.eyebrow.replace(/^\d+\s*\/\s*/, "")
+            }`}
             isExpanded={card.id === "home" && isHomeExpanded}
             letterbox={isStacked}
           />

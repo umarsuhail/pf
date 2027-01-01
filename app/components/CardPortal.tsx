@@ -175,7 +175,13 @@ const scenes: Record<number, Scene> = {
     // is served unoptimized because `tint` masks with the same URL, so the
     // file on disk is the file on the wire. Re-encode it whenever the PNG
     // changes; `npm run test:earth-art` checks both.
-    src: "/space/earth2.webp",
+    //
+    // The `?v=` is a cache key, not decoration: the service worker keeps
+    // images by URL for 30 days (serwist's defaultCache, stale-while-
+    // revalidate), so a file replaced in place goes on showing the old art —
+    // here, the planet cut by a diagonal, drawn as a black wedge as it spins.
+    // Bump it whenever earth2.webp changes.
+    src: "/space/earth2.webp?v=2",
     backdrop: "/space/space.avif",
     // The sky photo is near-black, so `screen` drops its background out and
     // leaves the stars over the card's own gradient — the same reason

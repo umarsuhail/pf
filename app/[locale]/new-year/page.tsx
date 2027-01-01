@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: PATH,
     title: copy.metaTitle,
     description: copy.metaDescription,
-    image: { url: "/images/me-s.jpg", width: 750, height: 1000, alt: "Umar Suhail" },
+    image: { url: "/images/umar-suhail.jpg", width: 480, height: 480, alt: "Umar Suhail" },
   });
 }
 

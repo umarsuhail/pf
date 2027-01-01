@@ -6,6 +6,7 @@ import { bake, decodeDots, encodeDots, restPose, slug, type Pose } from '@/lib/d
 import type { LoadedModel } from '@/lib/loadModel'
 import { site } from '@/lib/site'
 import { World } from '@/lib/world'
+import { withBase } from '@/lib/base'
 import './studio.css'
 
 const DOTS = 80000
@@ -62,7 +63,7 @@ export default function Studio() {
       scene.render(2.5, calm ? 12 : now / 1000, dt, [0, 0], [0, 0, 0], 0, calm)
     }
     frame = requestAnimationFrame(tick)
-    fetch('/api/models').then((r) => (r.ok ? r.json() : undefined)).then(setShelf).catch(() => {})
+    fetch(withBase('/api/models')).then((r) => (r.ok ? r.json() : undefined)).then(setShelf).catch(() => {})
     return () => {
       cancelAnimationFrame(frame)
       scene.destroy()
@@ -97,7 +98,7 @@ export default function Studio() {
   const send = async (init: RequestInit, query = '') => {
     setBusy(true)
     try {
-      const answer = await fetch(`/api/models${query}`, init)
+      const answer = await fetch(withBase(`/api/models${query}`), init)
       const result = await answer.json()
       if (!answer.ok) throw new Error(result.error)
       setShelf(result)
@@ -119,7 +120,7 @@ export default function Studio() {
     setModel(undefined)
     gathered.current = 0
     if (name) {
-      const { points, twoSided: both, tint } = decodeDots(await (await fetch(`/models/${name}?v=${Date.now()}`)).arrayBuffer())
+      const { points, twoSided: both, tint } = decodeDots(await (await fetch(withBase(`/models/${name}?v=${Date.now()}`))).arrayBuffer())
       world.current?.setFigure(points, { twoSided: both, tint })
     } else world.current?.showHead()
     setStatus(name ? 'This one is on your site now.' : 'The sculpted head is back on your site.')

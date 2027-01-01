@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import type { Project } from '@/lib/site'
+import { withBase } from '@/lib/base'
 
 /** The longer story of a project, over the scene. Escape or a click outside closes it. */
 export default function CaseStudy({ project, onClose }: { project?: Project; onClose: () => void }) {
@@ -29,7 +30,7 @@ export default function CaseStudy({ project, onClose }: { project?: Project; onC
           </button>
           <h2 id="case-title">{project.title}</h2>
           <p className="lead">{project.summary}</p>
-          {project.image && <img src={project.image} alt={`Screenshot of ${project.title}`} />}
+          {project.image && <img src={withBase(project.image)} alt={`Screenshot of ${project.title}`} />}
           {project.story.map((part) => (
             <section key={part.heading}>
               <h3>{part.heading}</h3>

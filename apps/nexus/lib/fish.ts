@@ -3,6 +3,7 @@
    any other is swum with code, so it needs no animation or rig. */
 
 import { Program } from './gl'
+import { withBase } from './base'
 
 /* ---------- Settings ---------- */
 
@@ -189,7 +190,7 @@ async function readBytes(url: string): Promise<ArrayBuffer> {
     const text = atob(url.slice(url.indexOf(',') + 1))
     return Uint8Array.from(text, (ch) => ch.charCodeAt(0)).buffer
   }
-  const reply = await fetch(url)
+  const reply = await fetch(withBase(url))
   if (!reply.ok) throw new Error(`${url} answered ${reply.status}`)
   return reply.arrayBuffer()
 }
@@ -577,7 +578,7 @@ export class School {
       src = made = URL.createObjectURL(new Blob([bytes.slice()], { type: image.mimeType }))
     }
     const img = new Image()
-    img.src = src
+    img.src = withBase(src)
     await img.decode()
     const { gl } = this
     const texture = gl.createTexture()!

@@ -10,7 +10,7 @@ export const alt = "Umar Suhail, Senior Frontend Engineer in Abu Dhabi: React, N
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const portrait = readFile(join(process.cwd(), "public/images/me-s.jpg")).then(
+const portrait = readFile(join(process.cwd(), "public/images/umar-suhail.jpg")).then(
   (data) => `data:image/jpeg;base64,${data.toString("base64")}`,
 );
 
@@ -49,8 +49,8 @@ export default async function Image() {
         <img
           src={src}
           alt=""
-          width={330}
-          height={440}
+          width={400}
+          height={400}
           style={{ borderRadius: 28, objectFit: "cover", border: "4px solid #7dd3fc" }}
         />
       </div>

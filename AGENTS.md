@@ -1,6 +1,6 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
@@ -289,6 +289,17 @@ all three languages; every claim in it traces to `profile.ts`, `sections.ts`
 or `resume.tex`, and must keep doing so. VEGA reads the English copy. A new
 page like these also goes in `app/sitemap.ts`.
 
+`/nexus` is NEX.US, the UI work — not a page of this app but a second Next
+app (`apps/nexus`) served on the same domain as a multi-zone: it builds with
+`basePath: "/nexus"`, the portfolio rewrites `/nexus/*` to `NEXUS_URL`
+(default `http://localhost:3020`), and `proxy.ts` leaves the path alone so it
+is never given a locale. Links to it are plain `<a>` (the `zone` entries in
+`OFF_FLIGHT_LINKS`, and the featured block that leads the Projects log),
+because `<Link>` would try to soft-navigate into a route this app lacks.
+Inside Nexus, any root-relative URL built by hand goes through `withBase`
+(`apps/nexus/lib/base.ts`). The Nexus names and lines shown on the portfolio
+(`app/data/nexus.ts`) are copied from `apps/nexus/lib/site.ts`.
+
 ## Rules for adding to it
 
 1. **A panel is a place.** New content goes in an existing panel, or it gets
@@ -306,3 +317,11 @@ page like these also goes in `app/sitemap.ts`.
 5. **Reading order is the DOM order.** The portal leads visually but comes
    last in markup on purpose, so screen readers and search engines get the
    words first. Keep it that way when laying out a new panel.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

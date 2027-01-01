@@ -850,7 +850,30 @@ li {
 .mission-pending { border-left: 3px solid var(--mission-accent); padding: .75rem 1rem; background: color-mix(in srgb, var(--mission-accent) 8%, transparent); }
 .mission-dossier-footer { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding-block: 2rem max(2rem, env(safe-area-inset-bottom)); color: var(--mission-dim); font-size: .7rem; text-transform: uppercase; }
 
+.mission-nexus {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+  border: 1px solid var(--mission-accent);
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  background:
+    radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--mission-accent) 16%, transparent), transparent 55%),
+    var(--mission-hull);
+}
+.mission-nexus-head { display: flex; flex-direction: column; align-items: flex-start; gap: .9rem; }
+.mission-nexus h2 { color: var(--mission-ink); font-family: var(--mission-display); font-size: clamp(3rem, 12vw, 6rem); font-weight: 800; line-height: .86; text-transform: uppercase; }
+.mission-nexus-head > p:not(.mission-code) { max-width: 52ch; color: var(--mission-dim); }
+.mission-nexus-apps { display: grid; gap: .75rem; }
+.mission-nexus-apps > li { display: flex; flex-direction: column; gap: .5rem; border: 1px solid var(--mission-line); padding: 1rem; background: var(--mission-space); }
+.mission-nexus-apps h3 { color: var(--mission-ink); font-family: var(--mission-display); font-size: 1.35rem; font-weight: 600; text-transform: uppercase; }
+.mission-nexus-apps > li > p { color: var(--mission-dim); font-size: .9rem; }
+.mission-gallery { display: grid; gap: 1rem; margin-top: 2rem; }
+.mission-gallery ul { display: grid; gap: 1rem; }
+.mission-gallery li { position: relative; aspect-ratio: 5 / 3; border: 1px solid var(--mission-line); background: var(--mission-hull); }
+
 @media (min-width: 720px) {
+  .mission-nexus { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; }
+  .mission-gallery ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mission-log-head { grid-template-columns: minmax(0, 1fr) minmax(18rem, .7fr); align-items: end; }
   .mission-file { grid-template-columns: minmax(13rem, 28%) minmax(0, 1fr); gap: clamp(1.25rem, 4vw, 3rem); padding: clamp(1.25rem, 3vw, 2rem); }
   .mission-file-visual { min-height: 16rem; }

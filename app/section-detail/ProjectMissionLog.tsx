@@ -1,8 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import type { FlightCard } from "../data/sections";
+import { NEXUS_PATH, nexus } from "../data/nexus";
 import { ProjectVisual } from "./ProjectVisual";
 import { ArrowLeftIcon } from "../components/icons/arrow-left";
 import { ArrowRightIcon } from "../components/icons/arrow-right";
@@ -12,6 +14,36 @@ type Project = NonNullable<FlightCard["projects"]>[number];
 
 function fileNumber(index: number) {
   return `03-${String(index + 1).padStart(2, "0")}`;
+}
+
+// NEX.US leads the log: it is the UI work, and it is a whole app (served at
+// /nexus as its own zone), so it links out with a plain <a> rather than
+// opening a dossier like the project files below it.
+function NexusFeature() {
+  const { messages } = useLocale();
+  return (
+    <section className="mission-nexus" aria-labelledby="mission-nexus-title">
+      <div className="mission-nexus-head">
+        <p className="mission-code">{messages.projects.featured}</p>
+        <h2 id="mission-nexus-title">{nexus.name}</h2>
+        <p>{messages.projects.nexusLede}</p>
+        <a className="mission-button mission-button-hot" href={NEXUS_PATH}>
+          {messages.projects.openNexus} <ArrowRightIcon size={14} aria-hidden="true" />
+        </a>
+      </div>
+      <ul className="mission-nexus-apps">
+        {nexus.apps.map((app) => (
+          <li key={app.title}>
+            <h3>{app.title}</h3>
+            <p>{app.summary}</p>
+            <ul className="mission-chips">
+              {app.stack.map((technology) => <li key={technology}>{technology}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 function MissionDossier({
@@ -75,6 +107,25 @@ function MissionDossier({
             <ProjectVisual project={project} sizes="100vw" padding="p-4" priority />
           </figure>
 
+          {project.screenshots && project.screenshots.length > 0 && (
+            <section className="mission-gallery" aria-label={messages.projects.screenshots}>
+              <p className="mission-chapter-no">{messages.projects.screenshots}</p>
+              <ul>
+                {project.screenshots.map((shot) => (
+                  <li key={shot.src}>
+                    <Image
+                      src={shot.src}
+                      alt={shot.alt}
+                      fill
+                      sizes="(max-width: 720px) 100vw, 50vw"
+                      className="object-contain"
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {project.stack.length > 0 && (
             <div className="mission-chapters">
               <section>
@@ -125,6 +176,8 @@ export function ProjectMissionLog({ projects }: { projects: Project[] }) {
           </div>
           <p>{messages.projects.intro}</p>
         </header>
+
+        <NexusFeature />
 
         <div className="mission-filter" role="group" aria-label={messages.projects.filter}>
           {categories.map((item) => (

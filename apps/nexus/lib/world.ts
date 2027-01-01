@@ -6,6 +6,7 @@ import { School, type Haunt } from './fish'
 import { ascent, clamp, flight, mix, projectPosition, smooth, surfacing } from './timeline'
 import type { Project } from './site'
 import { Sparks } from './sparks'
+import { withBase } from './base'
 import { beam, strands } from './stream'
 const ABOUT_Z = -60
 const WORK_Z = -130
@@ -293,7 +294,7 @@ export class World {
     const { figure, portrait } = this.options
     try {
       if (figure) {
-        const file = await fetch(figure)
+        const file = await fetch(withBase(figure))
         if (!file.ok) throw new Error(`${figure} is missing`)
         const { points, twoSided, tint } = decodeDots(await file.arrayBuffer(), count)
         let reach = 0
@@ -302,7 +303,7 @@ export class World {
         return
       }
       if (portrait) {
-        const points = await photoFigure(portrait, count)
+        const points = await photoFigure(withBase(portrait), count)
         if (!this.dead) this.setFigure(points, { flat: true, base: [-2.75, -1.5] })
         return
       }
@@ -355,7 +356,7 @@ export class World {
       img.onload = () => {
         if (!this.dead) show(i, makeTexture(this.gl, img), false)
       }
-      img.src = project.image
+      img.src = withBase(project.image)
     })
   }
 

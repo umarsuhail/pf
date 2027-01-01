@@ -32,6 +32,10 @@ export type FlightCard = {
     // each one rendered as an empty box plus a 404 on every page load.
     image?: string;
     imageFit?: "contain";
+    // More screens for the dossier's gallery, after `image`. Put the files in
+    // public/projects/<project>/ and list them here; a project with none
+    // simply shows no gallery.
+    screenshots?: { src: string; alt: string }[];
     category: string;
     stack: string[];
     href?: string;

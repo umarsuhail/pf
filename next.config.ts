@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 import { withSerwist } from "@serwist/turbopack";
 
+// Nexus (apps/nexus) is a zone of this site: a separate Next app, built with
+// basePath "/nexus", that the portfolio serves at /nexus by rewriting to it.
+// In production point NEXUS_URL at wherever it runs (start:nexus, port 3020).
+const NEXUS_URL = (process.env.NEXUS_URL || "http://localhost:3020").replace(/\/$/, "");
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   // Keep prefetching the localized page for each link.
@@ -13,6 +18,12 @@ const nextConfig: NextConfig = {
     // opacity to solid and is the other high-priority image racing the LCP
     // element for the connection.
     qualities: [55, 75],
+  },
+  async rewrites() {
+    return [
+      { source: "/nexus", destination: `${NEXUS_URL}/nexus` },
+      { source: "/nexus/:path+", destination: `${NEXUS_URL}/nexus/:path+` },
+    ];
   },
 };
 
