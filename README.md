@@ -2,6 +2,13 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+Both apps use Node.js 26 LTS. From the repository root, install the version in `.nvmrc` and the workspace dependencies.
+
+```bash
+nvm install
+npm ci
+```
+
 ### Environment variables
 
 Copy the template and fill in your own values:

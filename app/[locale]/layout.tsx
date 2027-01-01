@@ -83,6 +83,8 @@ const sairaCondensed = Saira_Condensed({
 const sairaStencil = Saira_Stencil({
   subsets: ["latin"],
   weight: "400",
+  // Next.js has no fallback font metrics for Saira Stencil.
+  adjustFontFallback: false,
   variable: "--font-saira-stencil",
   display: "swap",
 });
