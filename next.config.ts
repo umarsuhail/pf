@@ -3,8 +3,14 @@ import { withSerwist } from "@serwist/turbopack";
 
 // Nexus (apps/nexus) is a zone of this site: a separate Next app, built with
 // basePath "/nexus", that the portfolio serves at /nexus by rewriting to it.
-// In production point NEXUS_URL at wherever it runs (start:nexus, port 3020).
-const NEXUS_URL = (process.env.NEXUS_URL || "http://localhost:3020").replace(/\/$/, "");
+// In production set NEXUS_URL to the Nexus deployment (on Vercel: its own
+// project, Root Directory apps/nexus). Without it a production build has
+// nowhere to send /nexus, so the rewrite is left out and the path is a plain
+// 404 rather than a 500 from proxying to a localhost that is not there.
+const NEXUS_URL = (
+  process.env.NEXUS_URL ||
+  (process.env.NODE_ENV === "production" ? "" : "http://localhost:3020")
+).replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -20,6 +26,7 @@ const nextConfig: NextConfig = {
     qualities: [55, 75],
   },
   async rewrites() {
+    if (!NEXUS_URL) return [];
     return [
       { source: "/nexus", destination: `${NEXUS_URL}/nexus` },
       { source: "/nexus/:path+", destination: `${NEXUS_URL}/nexus/:path+` },

@@ -201,16 +201,29 @@ export function SectionContent({
                 <DirectContact locale={locale} />
               </div>
 
-              <div className="relative mx-auto w-full max-w-sm lg:max-w-none">
-                <div className="detail-glow pointer-events-none absolute inset-0 rounded-full" />
-                <div className="detail-line relative aspect-square w-full overflow-hidden rounded-[2rem] border">
-                  <Image src="/images/umar-suhail.jpg" alt="Umar Suhail" fill className="object-cover" />
+              {/* A headshot, framed like one: capped at portrait size rather
+                  than stretched to half the page (the file is 480px, and a
+                  face blown up past that reads soft and oversized), in the
+                  same 4:5 frame as /about. The chips sit out at the frame's
+                  corners, clear of the face — they were placed for a
+                  full-length photo whose corners were background. */}
+              <div className="relative mx-auto w-full max-w-[20rem] sm:max-w-[22rem] lg:max-w-[24rem]">
+                <div className="detail-glow pointer-events-none absolute -inset-6 rounded-full blur-2xl" />
+                <div className="detail-line relative aspect-[4/5] w-full overflow-hidden rounded-[2rem] border shadow-2xl">
+                  <Image
+                    src="/images/umar-suhail.jpg"
+                    alt="Umar Suhail"
+                    fill
+                    priority
+                    sizes="(max-width: 640px) 20rem, (max-width: 1024px) 22rem, 24rem"
+                    className="object-cover object-[50%_30%]"
+                  />
                 </div>
                 {[
-                  { title: "UI Engineering", detail: "Design Systems", pos: "-left-4 top-8 sm:-left-8" },
-                  { title: "Architecture", detail: "Scalable & Maintainable", pos: "-right-4 top-2 sm:-right-8" },
-                  { title: "Frontend", detail: "React, Next.js, TypeScript", pos: "-left-4 bottom-16 sm:-left-8" },
-                  { title: "Problem Solver", detail: "Turning ideas into real products", pos: "-right-4 bottom-6 sm:-right-8" },
+                  { title: "UI Engineering", detail: "Design Systems", pos: "-left-10 top-4 lg:-left-24" },
+                  { title: "Architecture", detail: "Scalable & Maintainable", pos: "-right-10 top-16 lg:-right-24" },
+                  { title: "Frontend", detail: "React, Next.js, TypeScript", pos: "-left-10 bottom-20 lg:-left-24" },
+                  { title: "Problem Solver", detail: "Turning ideas into real products", pos: "-right-10 bottom-4 lg:-right-24" },
                 ].map((chip) => (
                   <div
                     key={chip.title}

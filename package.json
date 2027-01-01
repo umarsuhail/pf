@@ -12,7 +12,7 @@
     "predev": "node scripts/index-resume.mjs",
     "prebuild": "node scripts/index-resume.mjs",
     "rag:index": "node scripts/index-resume.mjs",
-    "dev": "next dev",
+    "dev": "node scripts/dev-all.mjs",
     "dev:portfolio": "next dev",
     "dev:ats": "npm run dev --workspace=@pf/ats-resume-studio",
     "dev:nexus": "npm run dev --workspace=@pf/nexus",
