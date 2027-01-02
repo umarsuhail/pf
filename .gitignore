@@ -6,3 +6,7 @@ node_modules
 .env
 .env.*
 !.env.example
+# Built from apps/nexus by scripts/build-nexus-static.mjs during `npm run build`.
+/public/nexus/
+/apps/nexus/.next-export/
+/apps/nexus/.api-aside/

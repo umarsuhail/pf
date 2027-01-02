@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Quicksand } from 'next/font/google'
 import { site } from '@/lib/site'
-import { withBase } from '@/lib/base'
+import { BASE_PATH } from '@/lib/base'
 import './globals.css'
 
 const display = Quicksand({ subsets: ['latin'], variable: '--display' })
@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   description: site.description,
   // Nexus is served at umar.website/nexus (a zone of the portfolio), so its
   // own address is the domain plus the base path.
-  alternates: { canonical: withBase('/') },
-  openGraph: { title: site.title, description: site.description, url: withBase('/'), type: 'website' },
+  alternates: { canonical: BASE_PATH || '/' },
+  openGraph: { title: site.title, description: site.description, url: BASE_PATH || '/', type: 'website' },
   twitter: { card: 'summary_large_image' },
 }
 

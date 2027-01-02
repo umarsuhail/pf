@@ -1,16 +1,28 @@
 import type { NextConfig } from "next";
 import { withSerwist } from "@serwist/turbopack";
 
-// Nexus (apps/nexus) is a zone of this site: a separate Next app, built with
-// basePath "/nexus", that the portfolio serves at /nexus by rewriting to it.
-// In production set NEXUS_URL to the Nexus deployment (on Vercel: its own
-// project, Root Directory apps/nexus). Without it a production build has
-// nowhere to send /nexus, so the rewrite is left out and the path is a plain
-// 404 rather than a 500 from proxying to a localhost that is not there.
+// Nexus (apps/nexus) is served at /nexus, built with basePath "/nexus".
+// - Production: `npm run build` exports it as static files into public/nexus
+//   (scripts/build-nexus-static.mjs, from prebuild), and the two rewrites
+//   below map its page URLs onto those files. One deployment serves both.
+// - Development, or NEXUS_URL set: /nexus/* is rewritten to a running Nexus
+//   server instead (a Next multi-zone; `npm run dev` starts one on :3020).
 const NEXUS_URL = (
   process.env.NEXUS_URL ||
   (process.env.NODE_ENV === "production" ? "" : "http://localhost:3020")
 ).replace(/\/$/, "");
+
+const nexusRewrites = NEXUS_URL
+  ? [
+      { source: "/nexus", destination: `${NEXUS_URL}/nexus` },
+      { source: "/nexus/:path+", destination: `${NEXUS_URL}/nexus/:path+` },
+    ]
+  : [
+      // Everything else (scripts, models, images) is a real file under
+      // public/nexus and is served as one.
+      { source: "/nexus", destination: "/nexus/index.html" },
+      { source: "/nexus/studio", destination: "/nexus/studio.html" },
+    ];
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -26,11 +38,7 @@ const nextConfig: NextConfig = {
     qualities: [55, 75],
   },
   async rewrites() {
-    if (!NEXUS_URL) return [];
-    return [
-      { source: "/nexus", destination: `${NEXUS_URL}/nexus` },
-      { source: "/nexus/:path+", destination: `${NEXUS_URL}/nexus/:path+` },
-    ];
+    return nexusRewrites;
   },
 };
 

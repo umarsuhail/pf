@@ -10,7 +10,7 @@
   ],
   "scripts": {
     "predev": "node scripts/index-resume.mjs",
-    "prebuild": "node scripts/index-resume.mjs",
+    "prebuild": "node scripts/index-resume.mjs && node scripts/build-nexus-static.mjs",
     "rag:index": "node scripts/index-resume.mjs",
     "dev": "node scripts/dev-all.mjs",
     "dev:portfolio": "next dev",

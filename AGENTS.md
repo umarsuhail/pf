@@ -290,10 +290,15 @@ or `resume.tex`, and must keep doing so. VEGA reads the English copy. A new
 page like these also goes in `app/sitemap.ts`.
 
 `/nexus` is NEX.US, the UI work — not a page of this app but a second Next
-app (`apps/nexus`) served on the same domain as a multi-zone: it builds with
-`basePath: "/nexus"`, the portfolio rewrites `/nexus/*` to `NEXUS_URL`
-(default `http://localhost:3020`), and `proxy.ts` leaves the path alone so it
-is never given a locale. Links to it are plain `<a>` (the `zone` entries in
+app (`apps/nexus`) built with `basePath: "/nexus"`. In production it is a
+static export: `npm run build`'s prebuild runs `scripts/build-nexus-static.mjs`,
+which exports Nexus into `public/nexus` (gitignored), and two rewrites map
+`/nexus` and `/nexus/studio` onto its HTML — one Vercel project serves both.
+In development (or with `NEXUS_URL` set) `/nexus/*` is instead rewritten to a
+running Nexus server, a Next multi-zone; `npm run dev` starts one on :3020.
+`proxy.ts` leaves the path alone so it is never given a locale. The export
+cannot hold `apps/nexus/app/api` (the studio's local model saving), so the
+script moves it aside for the build and always restores it. Links to it are plain `<a>` (the `zone` entries in
 `OFF_FLIGHT_LINKS`, and the featured block that leads the Projects log),
 because `<Link>` would try to soft-navigate into a route this app lacks.
 Inside Nexus, any root-relative URL built by hand goes through `withBase`
