@@ -8,8 +8,8 @@
 // anyway (the README says a deployed studio can open models but not save
 // them). It is moved aside for the export and always put back.
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, renameSync, rmSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { cpSync, existsSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 if (process.env.NEXUS_URL) {
@@ -48,6 +48,21 @@ try {
 if (status !== 0) {
   console.error("[nexus] static build failed");
   process.exit(status);
+}
+
+// Vercel reserves _next/static/immutable/ for the deploying framework's own
+// output and rejects a deployment with any other file in such a folder, after
+// the build has otherwise passed. Catch it here, where the message is clear.
+const reserved = readdirSync(out, { recursive: true }).filter((file) =>
+  String(file).split(sep).join("/").includes("_next/static/immutable/"),
+);
+if (reserved.length) {
+  console.error(
+    `[nexus] the export has ${reserved.length} file(s) under _next/static/immutable/, ` +
+      "which Vercel refuses to deploy from public/. Keep supportsImmutableAssets: false " +
+      "in apps/nexus/next.config.ts.",
+  );
+  process.exit(1);
 }
 
 rmSync(target, { recursive: true, force: true });

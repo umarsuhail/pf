@@ -67,7 +67,10 @@ export class World {
   posing?: { form: number }
   /** The project screen in the middle of the page, in pixels: left, top, width, height. */
   screen = [0, 0, 0, 0]
-  private word?: { texture: WebGLTexture; aspect: number }
+  /** Just under the wordmark's letters, in pixels: centre x, y, and how visible the name is (0-1). */
+  title = [0, 0, 0]
+  /** `below`: how far under the middle the letters end, as a share of the texture's height. */
+  private word?: { texture: WebGLTexture; aspect: number; below: number }
   /** What each project's screen shows: its screenshot, or plain glass. */
   private screens: { texture: WebGLTexture; glass: boolean }[] = []
   private scale = Math.min(typeof devicePixelRatio === 'number' ? devicePixelRatio : 1, 2)
@@ -280,11 +283,13 @@ export class World {
     ctx.fillStyle = '#fff'
     ctx.textBaseline = 'middle'
     let x = -width / 2
+    let descent = 0
     for (const l of letters) {
       ctx.fillText(l, x, 12)
+      descent = Math.max(descent, ctx.measureText(l).actualBoundingBoxDescent)
       x += ctx.measureText(l).width + spacing
     }
-    this.word = { texture: makeTexture(this.gl, c), aspect: c.width / c.height }
+    this.word = { texture: makeTexture(this.gl, c), aspect: c.width / c.height, below: ((12 + descent) * fit) / c.height }
   }
 
   private async loadFigure(count: number) {
@@ -598,8 +603,20 @@ P.strands.use({ ...shared, uAt, uDeep, uStraight, uWell, uFade: fade, uGrow: smo
       gl.disable(gl.DEPTH_TEST)
     }
 
+    this.title[2] = 0
     if (this.word && t < 1.75 && cam[2] > 0.3) {
       const w = Math.min(26, (span * 15 * 0.9) / 0.64)
+      // Tell the page where the letters end, so the byline can sit under them.
+      {
+        const v = [0, -this.word.below * (w / this.word.aspect), 0, 1]
+        const m = [shared.uView, shared.uProj] as Float32Array[]
+        const [cx, cy, , cw] = m.reduce((p, k) => [0, 1, 2, 3].map((r) => k[r] * p[0] + k[4 + r] * p[1] + k[8 + r] * p[2] + k[12 + r] * p[3]), v)
+        this.title = [
+          ((cx / cw + 1) / 2) * this.canvas.clientWidth,
+          ((1 - cy / cw) / 2) * this.canvas.clientHeight,
+          (still ? 1 : smooth(0, 3.2, time - this.born)) * smooth(0.3, 5, cam[2]) * (1 - smooth(1.1, 1.7, t)),
+        ]
+      }
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, this.word.texture)
       P.wordmark.use({

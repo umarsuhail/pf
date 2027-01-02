@@ -21,6 +21,12 @@ const config: NextConfig = {
     // output: "export" this is also where the exported site is written.
     distDir: '.next-export',
     images: { unoptimized: true },
+    // On Vercel, Next writes content-hashed chunks to _next/static/immutable/,
+    // a folder Vercel reserves for the deploying framework's own files. Copied
+    // into the portfolio's public/nexus these are not the portfolio's files,
+    // and Vercel refuses the whole deployment ("missing from the build's
+    // immutable.json manifest"). Plain static chunks serve the same.
+    supportsImmutableAssets: false,
   }),
 }
 
