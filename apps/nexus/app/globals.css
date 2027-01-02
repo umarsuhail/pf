@@ -238,6 +238,32 @@ main {
   font-size: 15px;
 }
 
+/* Under the name. Without WebGL it sits in the page under the plain-text
+   wordmark; with it, Journey.tsx places it under the underwater letters
+   (--tx, --ty) and fades it with them (--ta). */
+.byline {
+  color: #c3d6f7;
+  font-size: clamp(15px, 1.35vw, 20px);
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  /* Letter-spacing also trails the last letter; match it on the left so the
+     line is centred on the name, not beside it. */
+  padding-left: 0.32em;
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.live .byline {
+  position: absolute;
+  left: var(--tx, 50%);
+  top: calc(var(--ty, 60%) + clamp(10px, 2.2vh, 26px));
+  transform: translateX(-50%);
+  opacity: calc(var(--ta, 0) * 0.9);
+  text-shadow: 0 0 18px rgb(80 170 255 / 0.45);
+  pointer-events: none;
+}
+
 .fallback {
   font: 700 clamp(64px, 17vw, 240px) / 1 var(--display), system-ui, sans-serif;
   letter-spacing: 0.05em;

@@ -470,10 +470,8 @@ function BillboardCard({
   const buttonClass = "flight-card-action";
   const cardGradient = cardGradients[index % cardGradients.length];
   const targetCard = localizedCards[index + 1] ?? localizedCards[0];
-  const actionLabel =
-    index === localizedCards.length - 1
-      ? messages.common.restart
-      : messages.common.next;
+  const actionLabel =localizedCards[index + 1] ?? localizedCards[0]
+    
 
   const isEntry = index === 0;
   const depth = isMobile ? CARD_DEPTH.mobile : CARD_DEPTH.desktop;

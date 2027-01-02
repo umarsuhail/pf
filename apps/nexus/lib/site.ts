@@ -40,7 +40,7 @@ export const site = {
       Use a face lit against a dark background. */
   portrait: '' as string,
 
-  hero: { button: 'Dive in', hint: 'or scroll to see what is below' },
+  hero: { byline: 'by Umar Suhail', button: 'Dive in', hint: 'or scroll to see what is below' },
 
   about: {
     heading: 'Make it move. Ship it to web and phone.',

@@ -78,6 +78,7 @@ export default function Journey() {
                 <span className="fallback">{site.wordmark}</span>
                 <span className="sr">{site.title}</span>
               </h1>
+              <p className="byline">{hero.byline}</p>
               <a className="launch" href="#about">
                 {hero.button}
               </a>
@@ -279,6 +280,14 @@ function startJourney(
       layer.style.setProperty('--v', v.toFixed(3))
       layer.classList.toggle('off', v < 0.35)
     })
+    if (world) {
+      // The byline follows the underwater name: placed under its letters and
+      // fading with it (World.title is updated by render, a frame behind).
+      const [tx, ty, ta] = world.title
+      layers[0].style.setProperty('--tx', `${tx.toFixed(1)}px`)
+      layers[0].style.setProperty('--ty', `${ty.toFixed(1)}px`)
+      layers[0].style.setProperty('--ta', ta.toFixed(3))
+    }
     layers[1].style.setProperty('--k', clamp(t - 2).toFixed(3))
     // Past the middle of About the panels sink away into the water as the
     // camera presses on to the figure, and they are gone by the time it
