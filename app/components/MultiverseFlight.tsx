@@ -469,9 +469,9 @@ function BillboardCard({
   const badgeClass = "flight-card-badge";
   const buttonClass = "flight-card-action";
   const cardGradient = cardGradients[index % cardGradients.length];
-  const targetCard = localizedCards[index + 1] ?? localizedCards[0];
-  const actionLabel =localizedCards[index + 1] ?? localizedCards[0]
-    
+  // The last panel has no way-on button: the flight itself loops back round
+  // from the end (runLoop), so a "Restart" here would only duplicate it.
+  const targetCard = localizedCards[index + 1];
 
   const isEntry = index === 0;
   const depth = isMobile ? CARD_DEPTH.mobile : CARD_DEPTH.desktop;
@@ -884,13 +884,17 @@ function BillboardCard({
             index={index}
             scrollYProgress={smoothScrollProgress}
             align={card.align}
-            targetId={card.id === "skills" ? TOOLKIT_TARGET_ID : targetCard.id}
-            actionLabel={actionLabel}
-            ariaLabel={`${messages.flight.flyTo} ${
-              card.id === "skills"
-                ? messages.flight.toolkit
-                : targetCard.eyebrow.replace(/^\d+\s*\/\s*/, "")
-            }`}
+            target={
+              targetCard && {
+                id: card.id === "skills" ? TOOLKIT_TARGET_ID : targetCard.id,
+                actionLabel: messages.common.next,
+                ariaLabel: `${messages.flight.flyTo} ${
+                  card.id === "skills"
+                    ? messages.flight.toolkit
+                    : targetCard.eyebrow.replace(/^\d+\s*\/\s*/, "")
+                }`,
+              }
+            }
             isExpanded={card.id === "home" && isHomeExpanded}
             letterbox={isStacked}
           />

@@ -31,9 +31,10 @@ interface CardPortalProps {
   index: number;
   scrollYProgress: MotionValue<number>;
   align?: "left" | "right";
-  targetId: string;
-  actionLabel: string;
-  ariaLabel: string;
+  /** Where the window flies to when activated. Leave out for a window that
+   *  is only a window — the last panel, where the way on is the flight's own
+   *  loop rather than a "Restart" button. */
+  target?: { id: string; actionLabel: string; ariaLabel: string };
   isExpanded?: boolean;
   letterbox?: boolean;
 }
@@ -428,9 +429,7 @@ export function CardPortal({
   index,
   scrollYProgress,
   align = "left",
-  targetId,
-  actionLabel,
-  ariaLabel,
+  target,
   isExpanded = false,
   letterbox = false,
   isMobile = false
@@ -635,13 +634,13 @@ export function CardPortal({
   const navigateToTarget = () => {
     window.dispatchEvent(
       new CustomEvent("navigate-flight-section", {
-        detail: { id: targetId },
+        detail: { id: target?.id },
       }),
     );
   };
 
   const handleActivate = () => {
-    if (hasEnteredRef.current) return;
+    if (!target || hasEnteredRef.current) return;
     hasEnteredRef.current = true;
     setIsActivating(true);
 
@@ -723,20 +722,26 @@ export function CardPortal({
 
   return (
     <div
-      className="group absolute inset-0 cursor-pointer rounded-2xl outline-none lg:rounded-3xl focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-      role="button"
-      tabIndex={0}
-      aria-label={ariaLabel}
-      aria-disabled={isActivating}
-      onClick={handleActivate}
-      onMouseEnter={() => arrowRef.current?.startAnimation()}
-      onMouseLeave={() => arrowRef.current?.stopAnimation()}
-      onKeyDown={(e: KeyboardEvent) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          handleActivate();
-        }
-      }}
+      className={`group absolute inset-0 rounded-2xl outline-none lg:rounded-3xl ${
+        target
+          ? "cursor-pointer focus-visible:ring-2 focus-visible:ring-(--accent) focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          : ""
+      }`}
+      {...(target && {
+        role: "button",
+        tabIndex: 0,
+        "aria-label": target.ariaLabel,
+        "aria-disabled": isActivating,
+        onClick: handleActivate,
+        onMouseEnter: () => arrowRef.current?.startAnimation(),
+        onMouseLeave: () => arrowRef.current?.stopAnimation(),
+        onKeyDown: (e: KeyboardEvent) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleActivate();
+          }
+        },
+      })}
     >
       <div className="absolute inset-0 overflow-hidden rounded-2xl [clip-path:inset(0_round_1rem)] lg:rounded-3xl lg:[clip-path:inset(0_round_1.5rem)]">
 
@@ -1073,12 +1078,14 @@ export function CardPortal({
         </div>
       )}
 
-      <div className={`pointer-events-none absolute flex justify-center transition-opacity duration-300 group-hover:opacity-100 ${isMobile ? "right-3 top-1/2 -translate-y-1/2" : "inset-x-0 bottom-4 opacity-70"}`}>
-        <span className={`flight-card-action inline-flex items-center rounded-full border text-xs font-medium ${isMobile ? "min-h-11 gap-1 px-2" : "gap-2 px-4 py-2"}`}>
-          <ArrowUpRightIcon ref={arrowRef} size={14} aria-hidden="true" />
-          {actionLabel}
-        </span>
-      </div>
+      {target && (
+        <div className={`pointer-events-none absolute flex justify-center transition-opacity duration-300 group-hover:opacity-100 ${isMobile ? "right-3 top-1/2 -translate-y-1/2" : "inset-x-0 bottom-4 opacity-70"}`}>
+          <span className={`flight-card-action inline-flex items-center rounded-full border text-xs font-medium ${isMobile ? "min-h-11 gap-1 px-2" : "gap-2 px-4 py-2"}`}>
+            <ArrowUpRightIcon ref={arrowRef} size={14} aria-hidden="true" />
+            {target.actionLabel}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
