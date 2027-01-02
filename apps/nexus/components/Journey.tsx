@@ -280,6 +280,11 @@ function startJourney(
       layer.classList.toggle('off', v < 0.35)
     })
     layers[1].style.setProperty('--k', clamp(t - 2).toFixed(3))
+    // Past the middle of About the panels sink away into the water as the
+    // camera presses on to the figure, and they are gone by the time it
+    // bursts (the shatter runs 2.98 to 3.92 in world.ts).
+    layers[1].style.setProperty('--sink', (world ? smooth(2.45, 3.05, t) : 0).toFixed(3))
+    layers[1].style.setProperty('--burst', (world ? smooth(2.98, 3.28, t) : 0).toFixed(3))
     layers[1].style.setProperty('--mx', String(calm.matches ? 0 : pointer[0]))
     track.current?.style.setProperty('--t', (scroll / (stops.length * 2 - 1)).toFixed(4))
     if (depth.current) depth.current.textContent = String(metres(t, work))

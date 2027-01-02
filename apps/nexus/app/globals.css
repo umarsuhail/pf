@@ -263,12 +263,30 @@ main {
   padding: 28px 30px;
 }
 
+/* --sink (0 to 1) carries the panels away as the camera presses on to the
+   figure: back into the depth, down through the water and tipping away, a
+   little dimmer as they go. --burst fades them out with the figure's
+   shatter. Both come from Journey.tsx. */
+.live .left,
+.live .right {
+  opacity: calc((1 - var(--sink, 0) * 0.45) * (1 - var(--burst, 0)));
+  filter: blur(calc(var(--sink, 0) * 1.5px));
+}
+
 .live .left {
-  transform: rotateY(calc(16deg + var(--mx, 0) * 4deg)) translateZ(calc((var(--v) - 1) * 300px));
+  transform:
+    translateY(calc(var(--sink, 0) * 16vh))
+    rotateY(calc(16deg + var(--mx, 0) * 4deg - var(--sink, 0) * 10deg))
+    rotateX(calc(var(--sink, 0) * 14deg))
+    translateZ(calc((var(--v) - 1) * 300px - var(--sink, 0) * 560px));
 }
 
 .live .right {
-  transform: rotateY(calc(-16deg + var(--mx, 0) * 4deg)) translateZ(calc((var(--v) - 1) * 300px));
+  transform:
+    translateY(calc(var(--sink, 0) * 16vh))
+    rotateY(calc(-16deg + var(--mx, 0) * 4deg + var(--sink, 0) * 10deg))
+    rotateX(calc(var(--sink, 0) * 14deg))
+    translateZ(calc((var(--v) - 1) * 300px - var(--sink, 0) * 560px));
 }
 
 .about h2 {
@@ -548,9 +566,11 @@ html:not(.live) .screen {
     padding-top: 40vh;
   }
 
+  /* No 3D tilt on a narrow screen: the panels just sink and fade. */
   .live .left,
   .live .right {
-    transform: none;
+    transform: translateY(calc(var(--sink, 0) * 10vh));
+    filter: none;
   }
 
   /* One panel at a time, so the figure stays in view: the text first, then the skills. */
@@ -565,7 +585,7 @@ html:not(.live) .screen {
   }
 
   .live .right {
-    opacity: clamp(0, (var(--k, 0) - 0.56) * 12, 1);
+    opacity: calc(clamp(0, (var(--k, 0) - 0.56) * 12, 1) * (1 - var(--sink, 0) * 0.45) * (1 - var(--burst, 0)));
   }
 
   .panel {
